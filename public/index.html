@@ -177,6 +177,9 @@
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
     body.h5-mode .pc-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    body.h5-mode .pc-grid > * { grid-column: 1 / -1 !important; width: 100% !important; min-width: 0 !important; }
+    body.h5-mode nav[aria-label="主导航"] { gap: 12px !important; }
+    body.h5-mode .top-tab { font-size: 13px !important; padding: 11px 2px !important; }
     body.h5-mode .h5-kpi-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     body.h5-mode .h5-stack { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
     body.h5-mode .pc-only { display: none !important; }
@@ -341,7 +344,7 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2 mb-2.5 tabular">
-              <div data-jump="^VIX9D" class="subcard p-2.5 row-click" title="点击跳转 VIX9D 行情 K 线">
+              <div data-jump="VIX9D" class="subcard p-2.5 row-click" title="点击跳转 VIX9D 行情 K 线">
                 <div class="flex items-center justify-between text-xs c-dim mb-1">
                   <span class="font-medium c-sub">VIX9D</span>
                   <span class="c-gold">K线›</span>
@@ -349,7 +352,7 @@
                 <div id="vix9d-val" class="text-lg font-bold">--</div>
                 <div id="vix9d-chg" class="text-xs mt-0.5">--</div>
               </div>
-              <div data-jump="^VIX" class="subcard p-2.5 row-click" title="点击跳转 VIX 行情 K 线">
+              <div data-jump="VIX" class="subcard p-2.5 row-click" title="点击跳转 VIX 行情 K 线">
                 <div class="flex items-center justify-between text-xs c-dim mb-1">
                   <span class="font-medium c-sub">VIX</span>
                   <span class="c-gold">K线›</span>
@@ -357,7 +360,7 @@
                 <div id="vix-val" class="text-lg font-bold">--</div>
                 <div id="vix-chg" class="text-xs mt-0.5">--</div>
               </div>
-              <div data-jump="^VIX3M" class="subcard p-2.5 row-click" title="点击跳转 VIX3M 行情 K 线">
+              <div data-jump="VIX3M" class="subcard p-2.5 row-click" title="点击跳转 VIX3M 行情 K 线">
                 <div class="flex items-center justify-between text-xs c-dim mb-1">
                   <span class="font-medium c-sub">VIX3M</span>
                   <span class="c-gold">K线›</span>
@@ -1069,10 +1072,10 @@
         const y = m.yields;
         if (y) {
           document.getElementById('yield-anchors').innerHTML = [
-            { label: '2Y 美债 ›', val: `${y.y2.toFixed(3)}%`, cls: 'text-white', jump: '2YY=F' },
-            { label: '10Y 美债 ›', val: `${y.y10.toFixed(3)}%`, cls: 'text-white', jump: '^TNX' },
-            { label: '10Y-2Y', val: `${y.spreadBp >= 0 ? '+' : ''}${y.spreadBp}bp`, cls: y.spreadBp >= 0 ? 'c-red' : 'c-green', jump: '^TNX' },
-            { label: '美元 DXY ›', val: y.dxy != null ? y.dxy.toFixed(2) : '--', cls: 'text-white', jump: 'DX-Y.NYB' }
+            { label: '2Y 美债 ›', val: `${y.y2.toFixed(3)}%`, cls: 'text-white', jump: 'US2Y' },
+            { label: '10Y 美债 ›', val: `${y.y10.toFixed(3)}%`, cls: 'text-white', jump: 'US10Y' },
+            { label: '10Y-2Y', val: `${y.spreadBp >= 0 ? '+' : ''}${y.spreadBp}bp`, cls: y.spreadBp >= 0 ? 'c-red' : 'c-green', jump: 'US10Y' },
+            { label: '美元 DXY ›', val: y.dxy != null ? y.dxy.toFixed(2) : '--', cls: 'text-white', jump: 'DXY' }
           ].map(a => `
             <div data-jump="${a.jump}" class="subcard p-2.5 row-click" title="点击跳转 ${a.jump} 行情中心 K 线">
               <div class="c-dim mb-1 truncate">${a.label}</div>
@@ -1361,10 +1364,10 @@
         const btcMajor = ui.data.options?.BTC?.major;
         const rows = [
           { title: 'Deribit 加密期权周度交割', date: fmtD(nextFri) + ' 16:00', cd: fmtCd(nextFri), desc: btcMajor ? `最大池 ${btcMajor.exp} 名义 ${fmtUsd(btcMajor.notionalUsd)} · 痛点 ${fmtPx(btcMajor.maxPain)}` : '周五固定交割', cls: 'pill-gold-tag', jump: 'BTC' },
-          { title: 'CME 比特币/以太坊期货月度交割', date: fmtD(cme) + '（月末周五）', cd: fmtCd(cme), desc: '华尔街机构移仓与基差收敛窗口', cls: 'pill-green', jump: 'BTC=F' },
-          { title: '美股月度期权到期日 (OPEX)', date: fmtD(opex) + '（第三周五）', cd: fmtCd(opex), desc: 'Gamma 钉住效应释放，遇休市提前一天', cls: 'pill-gray', jump: '^GSPC' },
-          { title: '美股季度「四巫日」大结算', date: fmtD(quad), cd: fmtCd(quad), desc: '股指期货/期权与个股期权同日结算', cls: 'pill-red', jump: 'ES=F' },
-          { title: 'NYMEX 原油 / COMEX 黄金移仓', date: fmtD(wti) + ' 前后', cd: fmtCd(wti), desc: '参考移仓换月窗口（非单一精确交割日）', cls: 'pill-gray', jump: 'CL=F' }
+          { title: 'CME 比特币/以太坊期货月度交割', date: fmtD(cme) + '（月末周五）', cd: fmtCd(cme), desc: '华尔街机构移仓与基差收敛窗口', cls: 'pill-green', jump: 'CME_BTC' },
+          { title: '美股月度期权到期日 (OPEX)', date: fmtD(opex) + '（第三周五）', cd: fmtCd(opex), desc: 'Gamma 钉住效应释放，遇休市提前一天', cls: 'pill-gray', jump: 'SPX' },
+          { title: '美股季度「四巫日」大结算', date: fmtD(quad), cd: fmtCd(quad), desc: '股指期货/期权与个股期权同日结算', cls: 'pill-red', jump: 'ES' },
+          { title: 'NYMEX 原油 / COMEX 黄金移仓', date: fmtD(wti) + ' 前后', cd: fmtCd(wti), desc: '参考移仓换月窗口（非单一精确交割日）', cls: 'pill-gray', jump: 'WTI' }
         ];
         document.getElementById('settlement-cards').innerHTML = rows.map(r => `
           <div data-jump="${r.jump}" class="subcard p-3 flex items-start justify-between gap-2 row-click">
@@ -1619,8 +1622,8 @@
             `).join('')}
           </div>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button type="button" data-jump="^TNX" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看 10Y 美债收益率 K 线 ↗</button>
-            <button type="button" data-jump="GC=F" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看现货黄金 K 线 ↗</button>
+            <button type="button" data-jump="US10Y" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看 10Y 美债收益率 K 线 ↗</button>
+            <button type="button" data-jump="GOLD" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看现货黄金 K 线 ↗</button>
           </div>
         `;
         openSheet('美联储 FOMC 利率路径与美债收益率曲线', 'Polymarket 真金白银合约定价 · 美债 2Y/10Y/30Y 期限曲线', html);
@@ -1750,7 +1753,7 @@
           ${pts.length ? `<div class="subcard p-3"><div class="c-sub mb-1">美股 VIX 期限曲线</div>${buildAreaChartSvg(pts, '#10b981', 125, ['VIX9D ' + m.vix.vix9d.price, 'VIX ' + m.vix.vix.price, 'VIX3M ' + m.vix.vix3m.price])}</div>` : ''}
           <div class="subcard p-3"><div class="flex justify-between mb-1"><span class="c-sub">BTC DVOL (24h)</span><span class="c-gold font-bold">${m.dvol.btc}%</span></div>${buildAreaChartSvg(m.dvol.btcHistory, '#eab308', 115, ['24h前', '12h前', '最新'])}</div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-jump="^VIX" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 VIX K 线 ›</button>
+            <button type="button" data-jump="VIX" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 VIX K 线 ›</button>
             <button type="button" data-jump="BTC" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 BTC K 线 ›</button>
           </div>
         `);

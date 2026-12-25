@@ -180,9 +180,9 @@ async function fetchYahooBundle() {
   const ndx = map['^NDX'];
   const spx = map['^GSPC'];
 
-  const goldSilver = xau && xag ? { value: +(xau.price / xag.price).toFixed(1), chgPct: +(xau.chgPct - xag.chgPct).toFixed(2), marketSymbol: 'GC=F', altSymbol: 'SI=F' } : null;
-  const copperGold = hg && xau  ? { value: +((hg.price / xau.price) * 1000).toFixed(2), chgPct: +(hg.chgPct - xau.chgPct).toFixed(2), marketSymbol: 'HG=F', altSymbol: 'GC=F' } : null;
-  const ndxSpx     = ndx && spx ? { value: +(ndx.price / spx.price).toFixed(3), chgPct: +(ndx.chgPct - spx.chgPct).toFixed(2), marketSymbol: '^NDX', altSymbol: '^GSPC' } : null;
+  const goldSilver = xau && xag ? { value: +(xau.price / xag.price).toFixed(1), chgPct: +(xau.chgPct - xag.chgPct).toFixed(2), marketSymbol: 'GOLD', altSymbol: 'SILVER' } : null;
+  const copperGold = hg && xau  ? { value: +((hg.price / xau.price) * 1000).toFixed(2), chgPct: +(hg.chgPct - xau.chgPct).toFixed(2), marketSymbol: 'COPPER', altSymbol: 'GOLD' } : null;
+  const ndxSpx     = ndx && spx ? { value: +(ndx.price / spx.price).toFixed(3), chgPct: +(ndx.chgPct - spx.chgPct).toFixed(2), marketSymbol: 'NDX', altSymbol: 'SPX' } : null;
 
   const sectors = SECTOR_META
     .filter(meta => map[meta.ticker])
@@ -200,9 +200,9 @@ async function fetchYahooBundle() {
 
   return {
     vix: (vix9d && vix && vix3m) ? {
-      vix9d: { price: +vix9d.price.toFixed(2), chgPct: +vix9d.chgPct.toFixed(2), marketSymbol: '^VIX9D' },
-      vix:   { price: +vix.price.toFixed(2),   chgPct: +vix.chgPct.toFixed(2),   marketSymbol: '^VIX', history: vix.history },
-      vix3m: { price: +vix3m.price.toFixed(2), chgPct: +vix3m.chgPct.toFixed(2), marketSymbol: '^VIX3M' },
+      vix9d: { price: +vix9d.price.toFixed(2), chgPct: +vix9d.chgPct.toFixed(2), marketSymbol: 'VIX9D' },
+      vix:   { price: +vix.price.toFixed(2),   chgPct: +vix.chgPct.toFixed(2),   marketSymbol: 'VIX', history: vix.history },
+      vix3m: { price: +vix3m.price.toFixed(2), chgPct: +vix3m.chgPct.toFixed(2), marketSymbol: 'VIX3M' },
       skew:  skew ? { price: +skew.price.toFixed(1), chgPct: +skew.chgPct.toFixed(2) } : null,
       ratio: +(vix.price / vix3m.price).toFixed(3)
     } : null,
@@ -341,7 +341,7 @@ async function fetchPolymarket() {
       if (/bitcoin|btc/.test(t)) { tag = 'BTC定价'; relatedSymbol = 'BTC'; }
       else if (/ethereum|eth/.test(t)) { tag = 'ETH预测'; relatedSymbol = 'ETH'; }
       else if (/crypto|token|solana/.test(t)) { tag = '加密预测'; relatedSymbol = 'SOL'; }
-      else if (/oil|iran|strait|hormuz/.test(t)) { tag = '地缘原油'; relatedSymbol = 'CL=F'; }
+      else if (/oil|iran|strait|hormuz/.test(t)) { tag = '地缘原油'; relatedSymbol = 'WTI'; }
       else if (/apple|nvidia|tesla|largest company/.test(t)) { tag = '科技龙头'; relatedSymbol = 'AAPL'; }
 
       const subMarkets = e.markets.map(m => {
@@ -625,11 +625,11 @@ async function fetchCftc() {
   const finUrl = 'https://publicreporting.cftc.gov/resource/gpe5-46if.json?$limit=120&$order=report_date_as_yyyy_mm_dd%20DESC';
   const rows = await fetchJson(finUrl);
   const wanted = [
-    { match: 'NASDAQ MINI',    label: '纳指 100 (NQ)', marketSymbol: 'NQ=F' },
-    { match: 'E-MINI S&P 500', label: '标普 500 (ES)', marketSymbol: 'ES=F' },
-    { match: 'BITCOIN - CHICAGO', label: 'CME 比特币', marketSymbol: 'BTC=F' },
-    { match: 'EURO FX - CHICAGO', label: '欧元期货 (6E)', marketSymbol: '6E=F' },
-    { match: 'UST 10Y NOTE',   label: '10Y 美债期货', marketSymbol: 'ZN=F' }
+    { match: 'NASDAQ MINI',    label: '纳指 100 (NQ)', marketSymbol: 'NQ' },
+    { match: 'E-MINI S&P 500', label: '标普 500 (ES)', marketSymbol: 'ES' },
+    { match: 'BITCOIN - CHICAGO', label: 'CME 比特币', marketSymbol: 'CME_BTC' },
+    { match: 'EURO FX - CHICAGO', label: '欧元期货 (6E)', marketSymbol: 'EUR' },
+    { match: 'UST 10Y NOTE',   label: '10Y 美债期货', marketSymbol: 'ZN' }
   ];
   const asOf = rows[0]?.report_date_as_yyyy_mm_dd?.slice(0, 10) || '--';
   const out = [];

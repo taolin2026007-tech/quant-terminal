@@ -32,25 +32,25 @@ export const MARKET_CATALOG = [
   { symbol: 'XLU',  name: '电力公用 ETF',   category: 'sectors', source: 'yahoo', yahooSym: 'XLU',  tv: 'AMEX:XLU',    unit: 'USD' },
   { symbol: 'XLRE', name: '房地产 REIT',    category: 'sectors', source: 'yahoo', yahooSym: 'XLRE', tv: 'AMEX:XLRE',   unit: 'USD' },
 
-  // Macro, Bonds, Vol & CFTC Futures
-  { symbol: '^VIX',     name: '标普波动率 VIX',      category: 'macro', source: 'yahoo', yahooSym: '^VIX',     tv: 'CBOE:VIX',    unit: 'pt' },
-  { symbol: '^VIX9D',   name: '9日超短波动率 VIX9D', category: 'macro', source: 'yahoo', yahooSym: '^VIX9D',   tv: 'CBOE:VIX9D',  unit: 'pt' },
-  { symbol: '^VIX3M',   name: '3月远期波动率 VIX3M', category: 'macro', source: 'yahoo', yahooSym: '^VIX3M',   tv: 'CBOE:VIX3M',  unit: 'pt' },
-  { symbol: '2YY=F',    name: '2Y 美债收益率',       category: 'macro', source: 'yahoo', yahooSym: '2YY=F',    tv: 'TVC:US02Y',   unit: '%' },
-  { symbol: '^TNX',     name: '10Y 美债收益率',      category: 'macro', source: 'yahoo', yahooSym: '^TNX',     tv: 'TVC:US10Y',   unit: '%' },
-  { symbol: '^TYX',     name: '30Y 美债收益率',      category: 'macro', source: 'yahoo', yahooSym: '^TYX',     tv: 'TVC:US30Y',   unit: '%' },
-  { symbol: 'DX-Y.NYB', name: '美元指数 DXY',        category: 'macro', source: 'yahoo', yahooSym: 'DX-Y.NYB', tv: 'TVC:DXY',     unit: 'pt' },
-  { symbol: 'GC=F',     name: 'COMEX 黄金主力',      category: 'macro', source: 'yahoo', yahooSym: 'GC=F',     tv: 'COMEX:GC1!',  unit: 'USD' },
-  { symbol: 'SI=F',     name: 'COMEX 白银主力',      category: 'macro', source: 'yahoo', yahooSym: 'SI=F',     tv: 'COMEX:SI1!',  unit: 'USD' },
-  { symbol: 'HG=F',     name: 'COMEX 美铜主力',      category: 'macro', source: 'yahoo', yahooSym: 'HG=F',     tv: 'COMEX:HG1!',  unit: 'USD' },
-  { symbol: 'CL=F',     name: 'NYMEX WTI 原油',      category: 'macro', source: 'yahoo', yahooSym: 'CL=F',     tv: 'NYMEX:CL1!',  unit: 'USD' },
-  { symbol: '^NDX',     name: '纳斯达克 100 指数',   category: 'macro', source: 'yahoo', yahooSym: '^NDX',     tv: 'NASDAQ:NDX',  unit: 'pt' },
-  { symbol: '^GSPC',    name: '标普 500 指数',       category: 'macro', source: 'yahoo', yahooSym: '^GSPC',    tv: 'SP:SPX',      unit: 'pt' },
-  { symbol: 'NQ=F',     name: 'CME 纳指 100 期货',   category: 'macro', source: 'yahoo', yahooSym: 'NQ=F',     tv: 'CME_MINI:NQ1!', unit: 'pt' },
-  { symbol: 'ES=F',     name: 'CME 标普 500 期货',   category: 'macro', source: 'yahoo', yahooSym: 'ES=F',     tv: 'CME_MINI:ES1!', unit: 'pt' },
-  { symbol: 'BTC=F',    name: 'CME 比特币期货',      category: 'macro', source: 'yahoo', yahooSym: 'BTC=F',    tv: 'CME:BTC1!',   unit: 'USD' },
-  { symbol: '6E=F',     name: 'CME 欧元期货',        category: 'macro', source: 'yahoo', yahooSym: '6E=F',     tv: 'CME:6E1!',    unit: 'USD' },
-  { symbol: 'ZN=F',     name: 'CBOT 10Y 美债期货',   category: 'macro', source: 'yahoo', yahooSym: 'ZN=F',     tv: 'CBOT:ZN1!',   unit: 'pt' },
+  // Macro, Bonds, Vol & CFTC Futures (clean URL-safe symbol IDs; yahooSym kept internal)
+  { symbol: 'VIX',     name: '标普波动率 VIX',      category: 'macro', source: 'yahoo', yahooSym: '^VIX',     tv: 'CBOE:VIX',      unit: 'pt' },
+  { symbol: 'VIX9D',   name: '9日超短波动率 VIX9D', category: 'macro', source: 'yahoo', yahooSym: '^VIX9D',   tv: 'CBOE:VIX9D',    unit: 'pt' },
+  { symbol: 'VIX3M',   name: '3月远期波动率 VIX3M', category: 'macro', source: 'yahoo', yahooSym: '^VIX3M',   tv: 'CBOE:VIX3M',    unit: 'pt' },
+  { symbol: 'US2Y',    name: '2Y 美债收益率',       category: 'macro', source: 'yahoo', yahooSym: '2YY=F',    tv: 'TVC:US02Y',     unit: '%' },
+  { symbol: 'US10Y',   name: '10Y 美债收益率',      category: 'macro', source: 'yahoo', yahooSym: '^TNX',     tv: 'TVC:US10Y',     unit: '%' },
+  { symbol: 'US30Y',   name: '30Y 美债收益率',      category: 'macro', source: 'yahoo', yahooSym: '^TYX',     tv: 'TVC:US30Y',     unit: '%' },
+  { symbol: 'DXY',     name: '美元指数 DXY',        category: 'macro', source: 'yahoo', yahooSym: 'DX-Y.NYB', tv: 'TVC:DXY',       unit: 'pt' },
+  { symbol: 'GOLD',    name: 'COMEX 黄金主力',      category: 'macro', source: 'yahoo', yahooSym: 'GC=F',     tv: 'COMEX:GC1!',    unit: 'USD' },
+  { symbol: 'SILVER',  name: 'COMEX 白银主力',      category: 'macro', source: 'yahoo', yahooSym: 'SI=F',     tv: 'COMEX:SI1!',    unit: 'USD' },
+  { symbol: 'COPPER',  name: 'COMEX 美铜主力',      category: 'macro', source: 'yahoo', yahooSym: 'HG=F',     tv: 'COMEX:HG1!',    unit: 'USD' },
+  { symbol: 'WTI',     name: 'NYMEX WTI 原油',      category: 'macro', source: 'yahoo', yahooSym: 'CL=F',     tv: 'NYMEX:CL1!',    unit: 'USD' },
+  { symbol: 'NDX',     name: '纳斯达克 100 指数',   category: 'macro', source: 'yahoo', yahooSym: '^NDX',     tv: 'NASDAQ:NDX',    unit: 'pt' },
+  { symbol: 'SPX',     name: '标普 500 指数',       category: 'macro', source: 'yahoo', yahooSym: '^GSPC',    tv: 'SP:SPX',        unit: 'pt' },
+  { symbol: 'NQ',      name: 'CME 纳指 100 期货',   category: 'macro', source: 'yahoo', yahooSym: 'NQ=F',     tv: 'CME_MINI:NQ1!', unit: 'pt' },
+  { symbol: 'ES',      name: 'CME 标普 500 期货',   category: 'macro', source: 'yahoo', yahooSym: 'ES=F',     tv: 'CME_MINI:ES1!', unit: 'pt' },
+  { symbol: 'CME_BTC', name: 'CME 比特币期货',      category: 'macro', source: 'yahoo', yahooSym: 'BTC=F',    tv: 'CME:BTC1!',     unit: 'USD' },
+  { symbol: 'EUR',     name: 'CME 欧元期货',        category: 'macro', source: 'yahoo', yahooSym: '6E=F',     tv: 'CME:6E1!',      unit: 'USD' },
+  { symbol: 'ZN',      name: 'CBOT 10Y 美债期货',   category: 'macro', source: 'yahoo', yahooSym: 'ZN=F',     tv: 'CBOT:ZN1!',     unit: 'pt' },
 
   // Major US Leaders
   { symbol: 'NVDA',  name: '英伟达 NVIDIA',    category: 'leaders', source: 'yahoo', yahooSym: 'NVDA',  tv: 'NASDAQ:NVDA',  unit: 'USD' },
@@ -68,6 +68,7 @@ export const MARKET_CATALOG = [
 ];
 
 const CATALOG_MAP = new Map(MARKET_CATALOG.map(m => [m.symbol.toUpperCase(), m]));
+const YAHOO_ALIAS_MAP = new Map(MARKET_CATALOG.filter(m => m.yahooSym).map(m => [m.yahooSym.toUpperCase(), m]));
 
 async function fetchJson(url, opts = {}, timeoutMs = 6500) {
   const ctrl = new AbortController();
@@ -84,11 +85,10 @@ async function fetchJson(url, opts = {}, timeoutMs = 6500) {
 export function resolveInstrument(rawSymbol) {
   const sym = (rawSymbol || 'BTC').trim();
   const upper = sym.toUpperCase();
-  // Strip -USDT / -USDT-SWAP / -USD suffixes for crypto shortcuts
   const baseCrypto = upper.replace(/-USDT(-SWAP)?$/, '');
   if (CATALOG_MAP.has(upper)) return CATALOG_MAP.get(upper);
+  if (YAHOO_ALIAS_MAP.has(upper)) return YAHOO_ALIAS_MAP.get(upper);
   if (CATALOG_MAP.has(baseCrypto)) return CATALOG_MAP.get(baseCrypto);
-  // Dynamic fallback: treat any unknown ticker as Yahoo Finance equity/index/future
   return {
     symbol: upper,
     name: upper,
@@ -346,29 +346,28 @@ export async function getMarketCenterList(dashboardData = null) {
     }
     const vix = dashboardData.macro?.vix;
     if (vix) {
-      quoteMap.set('^VIX',   { price: vix.vix.price,   chgPct: vix.vix.chgPct,   extra: '30D 波动率' });
-      quoteMap.set('^VIX9D', { price: vix.vix9d.price, chgPct: vix.vix9d.chgPct, extra: '9D 波动率' });
-      quoteMap.set('^VIX3M', { price: vix.vix3m.price, chgPct: vix.vix3m.chgPct, extra: '3M 波动率' });
+      quoteMap.set('VIX',   { price: vix.vix.price,   chgPct: vix.vix.chgPct,   extra: '30D 波动率' });
+      quoteMap.set('VIX9D', { price: vix.vix9d.price, chgPct: vix.vix9d.chgPct, extra: '9D 波动率' });
+      quoteMap.set('VIX3M', { price: vix.vix3m.price, chgPct: vix.vix3m.chgPct, extra: '3M 波动率' });
     }
     const y = dashboardData.macro?.yields;
     if (y) {
-      quoteMap.set('2YY=F',    { price: y.y2,        chgPct: y.y2Chg ?? 0,  extra: '短端利率' });
-      quoteMap.set('^TNX',     { price: y.y10,       chgPct: y.y10Chg ?? 0, extra: '基准利率' });
-      quoteMap.set('^TYX',     { price: y.y30,       chgPct: y.y30Chg ?? 0, extra: '长端利率' });
-      quoteMap.set('DX-Y.NYB', { price: y.dxy,       chgPct: y.dxyChg ?? 0, extra: '美元指数' });
-      quoteMap.set('GC=F',     { price: y.goldPrice, chgPct: y.goldChg ?? 0,extra: '避险锚' });
+      quoteMap.set('US2Y',  { price: y.y2,        chgPct: y.y2Chg ?? 0,  extra: '短端利率' });
+      quoteMap.set('US10Y', { price: y.y10,       chgPct: y.y10Chg ?? 0, extra: '基准利率' });
+      quoteMap.set('US30Y', { price: y.y30,       chgPct: y.y30Chg ?? 0, extra: '长端利率' });
+      quoteMap.set('DXY',   { price: y.dxy,       chgPct: y.dxyChg ?? 0, extra: '美元指数' });
+      quoteMap.set('GOLD',  { price: y.goldPrice, chgPct: y.goldChg ?? 0,extra: '避险锚' });
     }
   }
 
   // Fetch missing Yahoo quotes in parallel
-  const missingYahoo = MARKET_CATALOG
-    .filter(item => item.source === 'yahoo' && !quoteMap.has(item.symbol))
-    .map(item => item.yahooSym);
-
-  if (missingYahoo.length) {
-    const batch = await getBatchYahooQuotes(missingYahoo);
-    for (const b of batch) {
-      quoteMap.set(b.symbol, { price: b.price, chgPct: b.chgPct, extra: b.volume ? `量 ${(b.volume / 1e6).toFixed(1)}M` : '' });
+  const missingItems = MARKET_CATALOG.filter(item => item.source === 'yahoo' && !quoteMap.has(item.symbol));
+  if (missingItems.length) {
+    const batch = await getBatchYahooQuotes(missingItems.map(i => i.yahooSym));
+    const byYahoo = new Map(batch.map(b => [b.symbol, b]));
+    for (const item of missingItems) {
+      const b = byYahoo.get(item.yahooSym);
+      if (b) quoteMap.set(item.symbol, { price: b.price, chgPct: b.chgPct, extra: b.volume ? `量 ${(b.volume / 1e6).toFixed(1)}M` : '' });
     }
   }
 
