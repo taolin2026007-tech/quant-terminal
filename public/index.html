@@ -849,9 +849,8 @@
           if (location.hash !== targetHash) history.pushState(null, '', targetHash);
         } catch { /* ignore in sandboxed iframe */ }
 
-        syncLayout();
-        loadMarketListIfNeeded();
-        loadKline(ui.activeSymbol, ui.activeInterval);
+        syncLayout(true);
+        loadKline(ui.activeSymbol, ui.activeInterval).finally(() => loadMarketListIfNeeded());
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
@@ -1384,16 +1383,31 @@
       // ================================================================
       // RENDER TAB 4: 行情中心 (LIVE QUOTE LIST + INTERACTIVE K-LINE CANVAS)
       // ================================================================
+      const clientKlineCache = new Map();
+      let marketListInFlight = null;
+
+      async function fetchWithRetry(url, retries = 1) {
+        let lastErr;
+        for (let i = 0; i <= retries; i++) {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+          lastErr = new Error('HTTP ' + res.status);
+          if (i < retries) await new Promise(r => setTimeout(r, 450));
+        }
+        throw lastErr;
+      }
+
       async function loadMarketListIfNeeded() {
         if (ui.marketList.length) { renderMarketList(); return; }
-        try {
-          const res = await fetch('/api/dashboard?action=list');
-          if (res.ok) {
-            const j = await res.json();
+        if (marketListInFlight) return marketListInFlight;
+        marketListInFlight = fetchWithRetry('/api/dashboard?action=list', 1)
+          .then(j => {
             ui.marketList = j.items || [];
             renderMarketList();
-          }
-        } catch { /* ignore */ }
+          })
+          .catch(() => {})
+          .finally(() => { marketListInFlight = null; });
+        return marketListInFlight;
       }
 
       function renderMarketList() {
@@ -1431,37 +1445,44 @@
         });
       }
 
-      async function loadKline(symbol, interval) {
+      async function loadKline(symbol, interval, force = false) {
         const loader = document.getElementById('mk-loading');
-        loader.classList.remove('hidden');
         document.querySelectorAll('#mk-iv-tabs button').forEach(b => b.setAttribute('data-active', b.dataset.iv === interval ? 'true' : 'false'));
+        const ck = `${symbol}_${interval}`;
+        const cached = !force ? clientKlineCache.get(ck) : null;
+        if (cached && Date.now() - cached.ts < 30000) {
+          applyKlinePayload(cached.data);
+          return;
+        }
+        loader.classList.remove('hidden');
         try {
-          const res = await fetch(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const k = await res.json();
-          ui.kline = k;
-          ui.hoverIdx = -1;
-
-          document.getElementById('mk-symbol').textContent = k.symbol;
-          document.getElementById('mk-name').textContent = k.name;
-          document.getElementById('mk-provider').textContent = k.provider;
-          document.getElementById('mk-price').textContent = fmtPx(k.price, k.unit);
-          const chgEl = document.getElementById('mk-chg');
-          chgEl.textContent = fmtPct(k.chgPct);
-          chgEl.className = 'text-sm font-semibold ' + (k.chgPct >= 0 ? 'c-red' : 'c-green');
-          document.getElementById('mk-high').textContent = fmtPx(k.high24h, k.unit);
-          document.getElementById('mk-low').textContent = fmtPx(k.low24h, k.unit);
-          document.getElementById('mk-vol').textContent = k.vol24h ? (k.category === 'crypto' ? fmtUsd(k.vol24h) : (k.vol24h >= 1e6 ? (k.vol24h / 1e6).toFixed(2) + 'M' : k.vol24h.toLocaleString())) : '--';
-          document.getElementById('mk-tv-link').href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(k.tv || k.symbol)}`;
-          document.getElementById('mk-updated').textContent = `实盘更新 ${new Date(k.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })} · ${k.candles.length} 根 K 线`;
-
-          drawKlineCanvas();
-          renderMarketList();
+          const k = await fetchWithRetry(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`, 1);
+          clientKlineCache.set(ck, { ts: Date.now(), data: k });
+          applyKlinePayload(k);
         } catch (err) {
           document.getElementById('mk-ohlc-readout').innerHTML = `<span class="c-red">拉取 ${symbol} K 线失败：${err.message}</span>`;
         } finally {
           loader.classList.add('hidden');
         }
+      }
+
+      function applyKlinePayload(k) {
+        ui.kline = k;
+        ui.hoverIdx = -1;
+        document.getElementById('mk-symbol').textContent = k.symbol;
+        document.getElementById('mk-name').textContent = k.name;
+        document.getElementById('mk-provider').textContent = k.provider;
+        document.getElementById('mk-price').textContent = fmtPx(k.price, k.unit);
+        const chgEl = document.getElementById('mk-chg');
+        chgEl.textContent = fmtPct(k.chgPct);
+        chgEl.className = 'text-sm font-semibold ' + (k.chgPct >= 0 ? 'c-red' : 'c-green');
+        document.getElementById('mk-high').textContent = fmtPx(k.high24h, k.unit);
+        document.getElementById('mk-low').textContent = fmtPx(k.low24h, k.unit);
+        document.getElementById('mk-vol').textContent = k.vol24h ? (k.category === 'crypto' ? fmtUsd(k.vol24h) : (k.vol24h >= 1e6 ? (k.vol24h / 1e6).toFixed(2) + 'M' : k.vol24h.toLocaleString())) : '--';
+        document.getElementById('mk-tv-link').href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(k.tv || k.symbol)}`;
+        document.getElementById('mk-updated').textContent = `实盘更新 ${new Date(k.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })} · ${k.candles.length} 根 K 线`;
+        drawKlineCanvas();
+        renderMarketList();
       }
 
       function computeMA(candles, n) {
@@ -1632,7 +1653,7 @@
       // ================================================================
       // LAYOUT, HASH ROUTING & DATA LOADING
       // ================================================================
-      function syncLayout() {
+      function syncLayout(skipLoad = false) {
         document.querySelectorAll('[data-tab]').forEach(btn => {
           const act = btn.dataset.tab === ui.tab;
           btn.setAttribute('data-active', act ? 'true' : 'false');
@@ -1656,10 +1677,12 @@
         document.getElementById('btn-pc').setAttribute('data-active', !ui.h5Mode ? 'true' : 'false');
         document.getElementById('btn-h5').setAttribute('data-active', ui.h5Mode ? 'true' : 'false');
 
-        if (ui.tab === 'market') {
-          loadMarketListIfNeeded();
-          if (!ui.kline) loadKline(ui.activeSymbol, ui.activeInterval);
-          else setTimeout(drawKlineCanvas, 30);
+        if (ui.tab === 'market' && !skipLoad) {
+          if (!ui.kline) loadKline(ui.activeSymbol, ui.activeInterval).finally(() => loadMarketListIfNeeded());
+          else {
+            loadMarketListIfNeeded();
+            setTimeout(drawKlineCanvas, 30);
+          }
         }
       }
 
