@@ -3,30 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>跨市场宏观 & 量化看盘终端 · 全景风向 / 合约大户 / 期权交割 / 行情中心</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311151d'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23eab308' font-family='sans-serif' font-size='15' font-weight='700'%3EQ2%3C/text%3E%3C/svg%3E" />
-  <meta name="description" content="零 AI 主观加工、免 API Key 的纯结构化跨市场量化终端：实时直连 CNN、CFTC、Deribit、OKX、Hyperliquid、DeFiLlama、Polymarket 与 Yahoo Finance，内置完整行情中心 K 线联动跳转。" />
+  <title>Q2 跨市场宏观 & 量化看盘终端 · 全景风向 / 合约大户 / 期权交割 / 全屏行情中心</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d1017'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23f0b90b' font-family='sans-serif' font-size='14' font-weight='700'%3EQ2%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="零 AI 主观加工、免 API Key 的专业跨市场量化看盘终端：全景风向、合约大户、期权交割与 PC 全屏交互式 K 线行情中心。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
-      --bg-canvas: #090b0f;
-      --bg-card: #11151d;
-      --bg-sub: #171c26;
-      --bg-sheet: #12161f;
-      --border-hair: #222938;
-      --border-soft: #1b212e;
-      --text-main: #f3f5f9;
-      --text-sub: #94a0b8;
-      --text-dim: #647087;
-      --gold: #eab308;
-      --gold-soft: rgba(234, 179, 8, 0.14);
-      --gold-border: rgba(234, 179, 8, 0.35);
-      --red: #f43f5e;
-      --red-soft: rgba(244, 63, 94, 0.14);
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
+      --bg-canvas: #07090d;
+      --bg-elevated: #0d1118;
+      --bg-surface: #131924;
+      --bg-hover: #1a2232;
+      --bg-sheet: #0e131c;
+      --border-hair: rgba(255, 255, 255, 0.075);
+      --border-soft: rgba(255, 255, 255, 0.045);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --text-main: #eef2f7;
+      --text-sub: #8e9bb0;
+      --text-dim: #5c687e;
+      --gold: #f0b90b;
+      --gold-soft: rgba(240, 185, 11, 0.12);
+      --gold-border: rgba(240, 185, 11, 0.32);
+      --red: #f6465d;
+      --red-soft: rgba(246, 70, 93, 0.13);
+      --green: #0ecb81;
+      --green-soft: rgba(14, 203, 129, 0.13);
       --blue: #3b82f6;
-      --gray-bar: #6b7280;
+      --gray-bar: #5b677d;
     }
 
     * { box-sizing: border-box; }
@@ -35,27 +40,35 @@
       padding: 0;
       background-color: var(--bg-canvas);
       color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .tabular { font-variant-numeric: tabular-nums; }
+    .mono, .tabular {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
     .c-red { color: var(--red); }
     .c-green { color: var(--green); }
     .c-gold { color: var(--gold); }
     .c-sub { color: var(--text-sub); }
     .c-dim { color: var(--text-dim); }
 
+    /* Tactile elevated card surface with hairline top sheen */
     .card {
-      background-color: var(--bg-card);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, rgba(255, 255, 255, 0) 44%), var(--bg-elevated);
       border: 1px solid var(--border-hair);
       border-radius: 14px;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.24);
     }
     .subcard {
-      background-color: var(--bg-sub);
+      background-color: var(--bg-surface);
       border: 1px solid var(--border-soft);
       border-radius: 10px;
+      transition: background-color 140ms ease, border-color 140ms ease;
     }
 
     .pill-gold {
@@ -67,26 +80,28 @@
       font-size: 12px;
       font-weight: 500;
       white-space: nowrap;
-      transition: background-color 140ms ease;
+      transition: background-color 140ms ease, transform 120ms ease;
       cursor: pointer;
     }
-    .pill-gold:hover { background-color: rgba(234, 179, 8, 0.24); }
+    .pill-gold:hover { background-color: rgba(240, 185, 11, 0.22); }
 
     .pill-tag {
       border-radius: 6px;
       padding: 2px 7px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 500;
       white-space: nowrap;
+      letter-spacing: 0.01em;
     }
     .pill-red { background: var(--red-soft); color: var(--red); }
     .pill-green { background: var(--green-soft); color: var(--green); }
     .pill-gold-tag { background: var(--gold-soft); color: var(--gold); }
-    .pill-gray { background: rgba(148, 160, 184, 0.14); color: var(--text-sub); }
+    .pill-gray { background: rgba(142, 155, 176, 0.13); color: var(--text-sub); }
 
+    /* Header Navigation Tabs */
     .top-tab {
       position: relative;
-      padding: 11px 2px;
+      padding: 13px 2px;
       font-size: 13px;
       font-weight: 500;
       color: var(--text-sub);
@@ -95,8 +110,9 @@
       cursor: pointer;
     }
     @media (min-width: 640px) {
-      .top-tab { font-size: 14px; padding: 11px 4px; }
+      .top-tab { font-size: 14px; padding: 13px 4px; }
     }
+    .top-tab:hover { color: var(--text-main); }
     .top-tab[data-active="true"] {
       color: var(--text-main);
       font-weight: 600;
@@ -107,22 +123,23 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 2.5px;
+      height: 2px;
       border-radius: 2px;
       background-color: var(--gold);
     }
 
     .seg-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
+      padding: 4px 10px;
+      border-radius: 7px;
       font-size: 12px;
       font-weight: 500;
       color: var(--text-sub);
       border: 1px solid transparent;
       white-space: nowrap;
-      transition: all 140ms ease;
+      transition: all 130ms ease;
       cursor: pointer;
     }
+    .seg-btn:hover { color: var(--text-main); }
     .seg-btn[data-active="true"] {
       color: var(--gold);
       background-color: var(--gold-soft);
@@ -132,7 +149,7 @@
     .sentiment-track {
       height: 6px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #10b981 0%, #eab308 50%, #f43f5e 100%);
+      background: linear-gradient(90deg, #0ecb81 0%, #f0b90b 50%, #f6465d 100%);
       position: relative;
     }
     .sentiment-dot {
@@ -143,7 +160,7 @@
       height: 11px;
       border-radius: 999px;
       background-color: #ffffff;
-      border: 2px solid #090b0f;
+      border: 2px solid #07090d;
       box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
     }
 
@@ -152,48 +169,151 @@
       transition: background-color 120ms ease, border-color 120ms ease;
     }
     .row-click:hover {
-      background-color: rgba(255, 255, 255, 0.045);
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
     }
 
     .jump-chip {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       font-size: 11px;
       color: var(--gold);
-      opacity: 0.88;
-      transition: opacity 120ms ease;
+      opacity: 0.85;
     }
     .row-click:hover .jump-chip { opacity: 1; }
 
-    /* H5 Mobile Preview Shell on Desktop */
+    /* ================================================================ */
+    /* PC FULL-SCREEN MARKET CENTER TERMINAL MODE (>= 1024px)           */
+    /* ================================================================ */
+    @media (min-width: 1024px) {
+      body.market-fullscreen {
+        height: 100vh;
+        overflow: hidden;
+      }
+      body.market-fullscreen #shell {
+        max-width: none !important;
+        width: 100vw;
+        height: 100vh;
+        min-height: 100vh;
+        overflow: hidden;
+      }
+      body.market-fullscreen #main-header {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+      body.market-fullscreen #main-content {
+        padding: 0 !important;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      body.market-fullscreen #site-footer {
+        display: none !important;
+      }
+      body.market-fullscreen #sec-market {
+        flex: 1;
+        min-height: 0;
+        display: flex !important;
+        flex-direction: column;
+        gap: 0 !important;
+      }
+      body.market-fullscreen #market-back-bar {
+        border-radius: 0 !important;
+        border-left: none;
+        border-right: none;
+        border-top: none;
+        padding: 6px 16px;
+      }
+      body.market-fullscreen #market-layout {
+        flex: 1;
+        min-height: 0;
+        gap: 0 !important;
+        flex-direction: row !important;
+      }
+      body.market-fullscreen #market-sidebar {
+        width: 296px;
+        max-height: none !important;
+        height: 100%;
+        border-radius: 0 !important;
+        border-top: none;
+        border-bottom: none;
+        border-left: none;
+        box-shadow: none;
+        padding: 10px 12px;
+      }
+      body.market-fullscreen #market-stage {
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none;
+        height: 100%;
+        padding: 12px 16px;
+        background: var(--bg-canvas);
+      }
+      body.market-fullscreen #market-chart-card {
+        flex: 1;
+        min-height: 0 !important;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-elevated);
+      }
+      body.market-fullscreen #mk-chart-wrap {
+        flex: 1 !important;
+        height: auto !important;
+        min-height: 260px;
+      }
+      body.market-fullscreen #market-context-rail {
+        display: flex !important;
+        width: 292px;
+        height: 100%;
+        border-radius: 0 !important;
+        border-top: none;
+        border-bottom: none;
+        border-right: none;
+        box-shadow: none;
+        padding: 12px;
+        overflow-y: auto;
+      }
+      /* Immersive chart-only expand toggle inside full-screen terminal */
+      body.market-fullscreen.chart-zen #market-sidebar,
+      body.market-fullscreen.chart-zen #market-context-rail {
+        display: none !important;
+      }
+    }
+
+    /* H5 Mobile Frame Preview Mode on Desktop */
     body.h5-mode #h5-exit-bar { display: flex !important; }
     body.h5-mode #shell {
-      max-width: 412px;
+      max-width: 412px !important;
+      width: 100% !important;
+      height: auto !important;
       margin: 10px auto 32px;
-      border: 1px solid var(--border-hair);
+      border: 1px solid var(--border-strong);
       border-radius: 26px;
-      overflow: clip;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: clip !important;
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
     }
     body.h5-mode .pc-grid { grid-template-columns: minmax(0, 1fr) !important; }
     body.h5-mode .pc-grid > * { grid-column: 1 / -1 !important; width: 100% !important; min-width: 0 !important; }
     body.h5-mode nav[aria-label="主导航"] { gap: 12px !important; }
-    body.h5-mode .top-tab { font-size: 13px !important; padding: 11px 2px !important; }
+    body.h5-mode .top-tab { font-size: 13px !important; padding: 12px 2px !important; }
     body.h5-mode .h5-kpi-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     body.h5-mode .h5-stack { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
     body.h5-mode .pc-only { display: none !important; }
     body.h5-mode .h5-nav-bottom { display: flex !important; position: sticky !important; bottom: 0; }
     body.h5-mode #market-layout { flex-direction: column-reverse !important; }
     body.h5-mode #market-sidebar { width: 100% !important; max-height: 360px !important; }
+    body.h5-mode #market-context-rail { display: none !important; }
 
     #sheet-backdrop {
-      background: rgba(5, 7, 11, 0.74);
-      backdrop-filter: blur(6px);
+      background: rgba(4, 6, 10, 0.76);
+      backdrop-filter: blur(8px);
     }
     #sheet-panel {
       background-color: var(--bg-sheet);
-      border-top: 1px solid var(--border-hair);
+      border-top: 1px solid var(--border-strong);
     }
     @media (min-width: 1024px) {
       body:not(.h5-mode) #sheet-backdrop {
@@ -205,10 +325,15 @@
         height: 100%;
         border-radius: 0;
         border-top: none;
-        border-left: 1px solid var(--border-hair);
+        border-left: 1px solid var(--border-strong);
       }
     }
 
+    /* Subtle dark scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(142, 155, 176, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(142, 155, 176, 0.4); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -231,7 +356,7 @@
     .spin { animation: spin 0.8s linear infinite; }
   </style>
 </head>
-<body class="antialiased">
+<body>
 
   <!-- Floating Exit Bar shown only when desktop H5 Preview Mode is active -->
   <div id="h5-exit-bar" class="hidden max-w-[412px] mx-auto mt-3 px-2 items-center justify-between text-xs">
@@ -241,28 +366,39 @@
 
   <div id="shell" class="w-full max-w-[1440px] mx-auto min-h-screen flex flex-col">
 
-    <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 border-b border-[var(--border-hair)] px-3 sm:px-6" style="background: rgba(9, 11, 15, 0.94); backdrop-filter: blur(10px);">
+    <!-- Sticky Global Terminal Header -->
+    <header id="main-header" class="sticky top-0 z-30 border-b border-[var(--border-hair)] px-3 sm:px-6 shrink-0" style="background: rgba(9, 12, 18, 0.94); backdrop-filter: blur(12px);">
       <div class="flex items-center justify-between gap-2">
-        <nav class="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar min-w-0" aria-label="主导航">
-          <button type="button" data-tab="macro" data-active="true" class="top-tab">全景风向</button>
-          <button type="button" data-tab="futures" data-active="false" class="top-tab">合约大户</button>
-          <button type="button" data-tab="options" data-active="false" class="top-tab">期权交割</button>
-          <button type="button" data-tab="market" data-active="false" class="top-tab">行情中心</button>
-        </nav>
+        <div class="flex items-center gap-3 sm:gap-5 min-w-0">
+          <!-- Brand Mark (PC) -->
+          <div class="hidden sm:flex pc-only items-center gap-2 shrink-0 pr-2 border-r border-[var(--border-hair)]">
+            <span class="w-6 h-6 rounded-md bg-[var(--gold-soft)] border border-[var(--gold-border)] c-gold mono text-xs font-bold flex items-center justify-center">Q2</span>
+            <span class="text-xs font-semibold tracking-tight text-white">量化终端</span>
+          </div>
 
-        <div class="flex items-center gap-1.5 shrink-0 py-2">
-          <div class="hidden md:flex pc-only items-center rounded-lg border border-[var(--border-hair)] p-0.5 bg-[var(--bg-card)]">
+          <nav class="flex items-center gap-3.5 sm:gap-6 shrink-0" aria-label="主导航">
+            <button type="button" data-tab="macro" data-active="true" class="top-tab">全景风向</button>
+            <button type="button" data-tab="futures" data-active="false" class="top-tab">合约大户</button>
+            <button type="button" data-tab="options" data-active="false" class="top-tab">期权交割</button>
+            <button type="button" data-tab="market" data-active="false" class="top-tab">行情中心</button>
+          </nav>
+
+          <!-- Live Quick Ticker Tape on XL PC (shrinkable without crowding nav) -->
+          <div id="header-ticker-tape" class="hidden xl:flex pc-only items-center gap-1 pl-2 border-l border-[var(--border-hair)] overflow-hidden min-w-0 text-xs mono"></div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0 py-1.5">
+          <div class="hidden md:flex pc-only items-center rounded-lg border border-[var(--border-hair)] p-0.5 bg-[var(--bg-elevated)]">
             <button id="btn-pc" type="button" class="seg-btn" data-active="true">PC 宽屏</button>
             <button id="btn-h5" type="button" class="seg-btn" data-active="false">H5 手机</button>
           </div>
 
-          <button id="btn-health" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs c-sub hover:text-white flex items-center gap-1.5" title="查看数据源实时健康度">
+          <button id="btn-health" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-elevated)] text-xs c-sub hover:text-white flex items-center gap-1.5" title="查看数据源实时健康度">
             <span id="health-dot" class="w-2 h-2 rounded-full inline-block" style="background: var(--green);"></span>
-            <span id="health-label" class="hidden sm:inline pc-only tabular">连接中</span>
+            <span id="health-label" class="hidden sm:inline pc-only mono">连接中</span>
           </button>
 
-          <button id="btn-refresh" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs text-white hover:opacity-90 flex items-center gap-1" title="刷新全站实盘行情">
+          <button id="btn-refresh" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-elevated)] text-xs text-white hover:bg-[var(--bg-hover)] flex items-center gap-1" title="刷新全站实盘行情">
             <svg id="refresh-svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
@@ -274,7 +410,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 px-3 sm:px-6 pt-4 pb-20 md:pb-6 space-y-5">
+    <main id="main-content" class="flex-1 px-3 sm:px-6 pt-4 pb-20 md:pb-6 space-y-5">
 
       <!-- =============================================================== -->
       <!-- VIEW 1: 全景风向                                                 -->
@@ -295,13 +431,13 @@
                 <span class="c-dim">US &gt;</span>
               </div>
               <div class="flex items-center justify-between mb-2">
-                <span id="us-score" class="text-2xl font-bold tabular">--</span>
+                <span id="us-score" class="text-2xl font-bold mono tracking-tight">--</span>
                 <span id="us-rating" class="pill-tag pill-gray">--</span>
               </div>
               <div class="sentiment-track mb-2.5">
                 <div id="us-dot" class="sentiment-dot" style="left: 50%;"></div>
               </div>
-              <div class="flex items-center justify-between text-xs c-sub tabular">
+              <div class="flex items-center justify-between text-xs c-sub mono">
                 <span id="us-prev">昨收 --</span>
                 <span id="us-week">上周 --</span>
               </div>
@@ -313,13 +449,13 @@
                 <span class="c-dim">CRYPTO &gt;</span>
               </div>
               <div class="flex items-center justify-between mb-2">
-                <span id="crypto-score" class="text-2xl font-bold tabular">--</span>
+                <span id="crypto-score" class="text-2xl font-bold mono tracking-tight">--</span>
                 <span id="crypto-rating" class="pill-tag pill-green">--</span>
               </div>
               <div class="sentiment-track mb-2.5">
                 <div id="crypto-dot" class="sentiment-dot" style="left: 15%;"></div>
               </div>
-              <div class="flex items-center justify-between text-xs c-sub tabular">
+              <div class="flex items-center justify-between text-xs c-sub mono">
                 <span id="crypto-prev">昨日 --</span>
                 <span id="crypto-week">上周 --</span>
               </div>
@@ -332,45 +468,43 @@
 
         <!-- 2. 波动率期限结构 + 3. 跨资产宏观黄金比值 -->
         <div class="lg:col-span-6 flex flex-col gap-3.5 min-w-0">
-
-          <!-- 波动率期限结构 (每个标的点击直达行情中心 K 线) -->
           <article class="card p-4 min-w-0">
             <div class="flex items-center justify-between gap-2 mb-3">
               <h2 class="text-sm font-semibold tracking-tight">波动率期限结构</h2>
               <div class="flex items-center gap-1.5">
-                <span id="vix-status-pill" class="pill-tag pill-green tabular">--</span>
+                <span id="vix-status-pill" class="pill-tag pill-green mono">--</span>
                 <button type="button" id="btn-vol-curve" class="pill-gold">曲线 &gt;</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 mb-2.5 tabular">
-              <div data-jump="VIX9D" class="subcard p-2.5 row-click" title="点击跳转 VIX9D 行情 K 线">
+            <div class="grid grid-cols-3 gap-2 mb-2.5 mono">
+              <div data-jump="VIX9D" class="subcard p-2.5 row-click" title="点击跳转 VIX9D 实时 K 线">
                 <div class="flex items-center justify-between text-xs c-dim mb-1">
                   <span class="font-medium c-sub">VIX9D</span>
                   <span class="c-gold">K线›</span>
                 </div>
-                <div id="vix9d-val" class="text-lg font-bold">--</div>
+                <div id="vix9d-val" class="text-lg font-bold tracking-tight">--</div>
                 <div id="vix9d-chg" class="text-xs mt-0.5">--</div>
               </div>
-              <div data-jump="VIX" class="subcard p-2.5 row-click" title="点击跳转 VIX 行情 K 线">
+              <div data-jump="VIX" class="subcard p-2.5 row-click" title="点击跳转 VIX 实时 K 线">
                 <div class="flex items-center justify-between text-xs c-dim mb-1">
                   <span class="font-medium c-sub">VIX</span>
                   <span class="c-gold">K线›</span>
                 </div>
-                <div id="vix-val" class="text-lg font-bold">--</div>
+                <div id="vix-val" class="text-lg font-bold tracking-tight">--</div>
                 <div id="vix-chg" class="text-xs mt-0.5">--</div>
               </div>
-              <div data-jump="VIX3M" class="subcard p-2.5 row-click" title="点击跳转 VIX3M 行情 K 线">
+              <div data-jump="VIX3M" class="subcard p-2.5 row-click" title="点击跳转 VIX3M 实时 K 线">
                 <div class="flex items-center justify-between text-xs c-dim mb-1">
                   <span class="font-medium c-sub">VIX3M</span>
                   <span class="c-gold">K线›</span>
                 </div>
-                <div id="vix3m-val" class="text-lg font-bold">--</div>
+                <div id="vix3m-val" class="text-lg font-bold tracking-tight">--</div>
                 <div id="vix3m-chg" class="text-xs mt-0.5">--</div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 text-xs tabular">
+            <div class="grid grid-cols-2 gap-2 text-xs mono">
               <div data-jump="BTC" class="subcard px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 h5-stack row-click" title="点击跳转 BTC 行情中心">
                 <span class="c-sub whitespace-nowrap">BTC 隐波 DVOL</span>
                 <div class="flex items-center gap-1.5 whitespace-nowrap">
@@ -388,16 +522,15 @@
             </div>
           </article>
 
-          <!-- 跨资产宏观黄金比值 (点击卡片直接跳转核心标的行情中心) -->
           <article class="card p-4 min-w-0 flex-1">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div>
                 <h2 class="text-sm font-semibold tracking-tight">跨资产宏观黄金比值</h2>
-                <p class="text-xs c-dim mt-0.5">点击任意比值卡片直达对应标的行情 K 线</p>
+                <p class="text-xs c-dim mt-0.5">点击任意比值卡片直达全屏行情中心 K 线</p>
               </div>
               <button type="button" id="btn-ratio-guide" class="pill-gold">区间释义 &gt;</button>
             </div>
-            <div id="ratios-grid" class="grid grid-cols-2 gap-2.5 tabular"></div>
+            <div id="ratios-grid" class="grid grid-cols-2 gap-2.5 mono"></div>
           </article>
         </div>
 
@@ -407,20 +540,20 @@
             <h2 class="text-sm font-semibold tracking-tight">稳定币印钞机与市值统治力</h2>
             <button type="button" id="btn-stable-top8" class="pill-gold">Top8明细 &gt;</button>
           </div>
-          <div class="grid grid-cols-2 gap-2.5 mb-3.5 tabular">
+          <div class="grid grid-cols-2 gap-2.5 mb-3.5 mono">
             <div class="subcard p-3">
               <div class="text-xs c-dim mb-1">全球稳定币总盘</div>
-              <div id="stable-total" class="text-lg font-bold">--</div>
+              <div id="stable-total" class="text-lg font-bold tracking-tight">--</div>
               <div id="stable-7d" class="text-xs mt-1">--</div>
             </div>
             <div class="subcard p-3">
               <div class="text-xs c-dim mb-1">30日净增发/销毁</div>
-              <div id="stable-30d" class="text-lg font-bold">--</div>
+              <div id="stable-30d" class="text-lg font-bold tracking-tight">--</div>
               <div id="stable-regime" class="text-xs c-sub mt-1">--</div>
             </div>
           </div>
           <div id="stable-bar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 mb-2.5"></div>
-          <div id="stable-legend" class="flex flex-wrap items-center justify-between gap-2 text-xs tabular c-sub"></div>
+          <div id="stable-legend" class="flex flex-wrap items-center justify-between gap-2 text-xs mono c-sub"></div>
         </article>
 
         <!-- 5. 美联储利率定价与宏观锚 -->
@@ -432,14 +565,14 @@
           <div id="fomc-tabs" class="flex items-center gap-1.5 mb-3 overflow-x-auto no-scrollbar"></div>
           <div class="flex items-center justify-between text-xs mb-2">
             <span id="fomc-active-title" class="font-medium">--</span>
-            <span id="fomc-active-vol" class="c-dim tabular">24h成交 --</span>
+            <span id="fomc-active-vol" class="c-dim mono">24h成交 --</span>
           </div>
           <div id="fomc-outcomes" class="space-y-2 text-xs mb-4"></div>
           <div class="flex items-center justify-between text-xs c-dim mb-2">
             <span>美债收益率曲线 & 美元指数锚</span>
             <span>点卡片跳转行情 K 线</span>
           </div>
-          <div id="yield-anchors" class="grid grid-cols-4 gap-2 text-xs tabular"></div>
+          <div id="yield-anchors" class="grid grid-cols-4 gap-2 text-xs mono"></div>
         </article>
 
         <!-- 6. 全球宏观与加密真金预测 -->
@@ -459,25 +592,22 @@
           </div>
           <div id="sector-list" class="space-y-1.5 text-xs"></div>
         </article>
-
       </section>
 
       <!-- =============================================================== -->
-      <!-- VIEW 2: 合约大户 (全部标的点击直达行情中心)                         -->
+      <!-- VIEW 2: 合约大户                                                 -->
       <!-- =============================================================== -->
       <section id="sec-futures" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3.5 pc-grid">
-
-        <!-- 合约持仓量 OI 异动 & 费率基差矩阵 -->
         <article class="card p-4 lg:col-span-7 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-semibold">合约持仓量 (OI) 异动 & 费率基差</h2>
-              <p class="text-xs c-dim mt-0.5">Hyperliquid + OKX 实盘聚合 · 点击任意标的跳转行情中心 K 线</p>
+              <p class="text-xs c-dim mt-0.5">Hyperliquid + OKX 实盘聚合 · 点击任意标的跳转全屏 K 线</p>
             </div>
             <div id="futures-ex-pills" class="flex items-center gap-1.5 text-xs"></div>
           </div>
           <div class="w-full overflow-x-auto">
-            <table class="data-table w-full text-xs tabular">
+            <table class="data-table w-full text-xs mono">
               <thead>
                 <tr>
                   <th>标的</th>
@@ -494,7 +624,6 @@
           </div>
         </article>
 
-        <!-- 实时爆仓雷达 -->
         <article class="card p-4 lg:col-span-5 min-w-0">
           <div class="flex items-center justify-between gap-2 mb-3">
             <div>
@@ -503,20 +632,19 @@
             </div>
             <span id="liq-badge" class="pill-tag pill-green">--</span>
           </div>
-          <div class="subcard p-3 mb-3 tabular">
+          <div class="subcard p-3 mb-3 mono">
             <div class="flex items-center justify-between text-xs mb-1.5">
               <span class="c-green font-medium">多单爆仓 <strong id="liq-long-v">--</strong></span>
               <span class="c-red font-medium">空单爆仓 <strong id="liq-short-v">--</strong></span>
             </div>
-            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[#1f2636]">
+            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[#1e2636]">
               <div id="liq-long-bar" style="width: 50%; background: var(--green);"></div>
               <div id="liq-short-bar" style="width: 50%; background: var(--red);"></div>
             </div>
           </div>
-          <div id="liq-list" class="divide-y divide-[var(--border-soft)] text-xs tabular"></div>
+          <div id="liq-list" class="divide-y divide-[var(--border-soft)] text-xs mono"></div>
         </article>
 
-        <!-- 大户 vs 散户多空拔河 (100% 真实 OKX 顶级交易员持仓/账户/散户/Taker) -->
         <article class="card p-4 lg:col-span-5 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -536,17 +664,16 @@
           <div id="smart-note" class="mt-3 p-2.5 rounded-lg text-xs leading-relaxed pill-gold-tag"></div>
         </article>
 
-        <!-- CFTC COT 华尔街机构期货持仓周报 (点击直达对应期货合约 K 线) -->
         <article class="card p-4 lg:col-span-7 min-w-0">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
               <h2 class="text-sm font-semibold">华尔街机构期货持仓周报 (CFTC COT)</h2>
               <p class="text-xs c-dim mt-0.5">官方公开接口直连 · 点击任意期货品种跳转行情中心 K 线</p>
             </div>
-            <span id="cftc-date" class="pill-tag pill-gray tabular">--</span>
+            <span id="cftc-date" class="pill-tag pill-gray mono">--</span>
           </div>
           <div class="w-full overflow-x-auto">
-            <table class="data-table w-full text-xs tabular">
+            <table class="data-table w-full text-xs mono">
               <thead>
                 <tr>
                   <th>合约品种</th>
@@ -562,7 +689,6 @@
             </table>
           </div>
         </article>
-
       </section>
 
       <!-- =============================================================== -->
@@ -580,7 +706,7 @@
                 <button type="button" data-oc="BTC" data-active="true" class="seg-btn">BTC</button>
                 <button type="button" data-oc="ETH" data-active="false" class="seg-btn">ETH</button>
               </div>
-              <select id="opt-exp-sel" class="text-xs rounded-lg border border-[var(--border-hair)] bg-[var(--bg-sub)] text-white px-2 py-1" aria-label="交割池">
+              <select id="opt-exp-sel" class="text-xs rounded-lg border border-[var(--border-hair)] bg-[var(--bg-surface)] text-white px-2 py-1" aria-label="交割池">
                 <option value="major">最大持仓交割池</option>
                 <option value="second">次大交割池</option>
               </select>
@@ -588,7 +714,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 h5-kpi-2col gap-2 mb-3 text-xs tabular">
+          <div class="grid grid-cols-2 sm:grid-cols-4 h5-kpi-2col gap-2 mb-3 text-xs mono">
             <div class="subcard p-2.5 min-w-0">
               <div class="c-dim">最大痛点 (Max Pain)</div>
               <div id="opt-mp" class="text-base font-bold c-gold mt-0.5">--</div>
@@ -637,114 +763,160 @@
       </section>
 
       <!-- =============================================================== -->
-      <!-- VIEW 4: 行情中心 (Real-Time Cross-Market K-Line & Quote Center)  -->
+      <!-- VIEW 4: 行情中心 (PC Full-Screen 3-Pane Terminal / H5 Responsive) -->
       <!-- =============================================================== -->
       <section id="sec-market" class="hidden space-y-3.5">
 
-        <!-- Breadcrumb back bar when jumped from 全景风向 / 合约大户 -->
-        <div id="market-back-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] text-xs">
-          <button id="btn-back-origin" type="button" class="c-gold font-medium flex items-center gap-1">
+        <!-- Breadcrumb return bar when jumped from 全景风向 / 合约大户 / 期权交割 -->
+        <div id="market-back-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] text-xs shrink-0">
+          <button id="btn-back-origin" type="button" class="c-gold font-medium flex items-center gap-1 cursor-pointer">
             ← 返回 <span id="back-origin-name">全景风向</span>
           </button>
-          <span class="c-sub">实时直连 K 线行情中心</span>
+          <span class="c-sub">全屏实时 K 线看盘终端 · 滚轮缩放 / 拖拽平移</span>
         </div>
 
         <div id="market-layout" class="flex flex-col-reverse lg:flex-row gap-3.5 items-stretch">
 
-          <!-- Left Sidebar: 49 Live Cross-Market Instruments + Search -->
-          <aside id="market-sidebar" class="card p-3.5 w-full lg:w-[340px] shrink-0 flex flex-col max-h-[580px]">
-            <form id="market-search-form" class="flex items-center gap-1.5 mb-2.5">
-              <input id="market-search-input" type="text" placeholder="搜索标的或输入美股/币种代码回车..." class="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-sub)] border border-[var(--border-hair)] text-xs text-white placeholder-[#647087] focus:outline-none focus:border-[var(--gold)]" />
-              <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[var(--gold-soft)] border border-[var(--gold-border)] c-gold text-xs shrink-0">查K线</button>
+          <!-- PANE 1 (LEFT): Watchlist & 49-Asset Quote Rail -->
+          <aside id="market-sidebar" class="card p-3.5 w-full lg:w-[296px] shrink-0 flex flex-col max-h-[580px]">
+            <form id="market-search-form" class="flex items-center gap-1.5 mb-2.5 shrink-0">
+              <input id="market-search-input" type="text" placeholder="搜索标的或输代码回车 (如 NVDA)..." class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-hair)] text-xs text-white placeholder-[#5c687e] focus:outline-none focus:border-[var(--gold)]" />
+              <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[var(--gold-soft)] border border-[var(--gold-border)] c-gold text-xs font-medium shrink-0 cursor-pointer">查</button>
             </form>
 
-            <div id="market-cat-tabs" class="flex flex-wrap items-center gap-1 pb-2 border-b border-[var(--border-soft)] mb-2">
+            <div id="market-cat-tabs" class="flex flex-wrap items-center gap-1 pb-2 border-b border-[var(--border-soft)] mb-1.5 shrink-0">
               <button type="button" data-mcat="all" data-active="true" class="seg-btn">全部</button>
-              <button type="button" data-mcat="crypto" data-active="false" class="seg-btn">加密合约</button>
-              <button type="button" data-mcat="sectors" data-active="false" class="seg-btn">美股板块</button>
-              <button type="button" data-mcat="macro" data-active="false" class="seg-btn">宏观期货</button>
-              <button type="button" data-mcat="leaders" data-active="false" class="seg-btn">美股龙头</button>
+              <button type="button" data-mcat="crypto" data-active="false" class="seg-btn">加密</button>
+              <button type="button" data-mcat="sectors" data-active="false" class="seg-btn">板块</button>
+              <button type="button" data-mcat="macro" data-active="false" class="seg-btn">宏观</button>
+              <button type="button" data-mcat="leaders" data-active="false" class="seg-btn">龙头</button>
             </div>
 
-            <div id="market-quote-list" class="overflow-y-auto divide-y divide-[var(--border-soft)] text-xs tabular flex-1"></div>
+            <div class="flex items-center justify-between text-[11px] c-dim px-2 py-1 shrink-0">
+              <span>标的 / 名称</span>
+              <span>最新价 / 涨跌幅</span>
+            </div>
+
+            <div id="market-quote-list" class="overflow-y-auto divide-y divide-[var(--border-soft)] text-xs mono flex-1 min-h-0"></div>
           </aside>
 
-          <!-- Right Main Panel: Real-Time K-Line Candlestick Chart & Details -->
-          <div class="card p-4 flex-1 min-w-0 flex flex-col">
-            <!-- Active Instrument Header -->
-            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border-soft)]">
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h2 id="mk-symbol" class="text-lg font-bold tracking-tight tabular">BTC</h2>
-                  <span id="mk-name" class="text-xs c-sub">比特币永续</span>
-                  <span id="mk-provider" class="pill-tag pill-green">--</span>
+          <!-- PANE 2 (CENTER): Full-Height Interactive K-Line Stage -->
+          <div id="market-stage" class="card p-4 flex-1 min-w-0 flex flex-col">
+            <!-- Top Instrument Telemetry Strip -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border-hair)] shrink-0">
+              <div class="flex items-center gap-4 flex-wrap min-w-0">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <h2 id="mk-symbol" class="text-lg font-bold tracking-tight mono">BTC</h2>
+                    <span id="mk-name" class="text-xs c-sub truncate">比特币永续</span>
+                    <span id="mk-provider" class="pill-tag pill-green">--</span>
+                  </div>
                 </div>
-                <div class="flex items-baseline gap-2.5 mt-1.5 tabular">
-                  <span id="mk-price" class="text-2xl font-bold">--</span>
+                <div class="flex items-baseline gap-2.5 mono">
+                  <span id="mk-price" class="text-2xl font-bold tracking-tight">--</span>
                   <span id="mk-chg" class="text-sm font-semibold">--</span>
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center gap-2 text-xs tabular">
-                <div class="subcard px-2.5 py-1.5">
-                  <span class="c-dim block">区间最高</span>
+              <div class="flex flex-wrap items-center gap-3 text-xs mono">
+                <div>
+                  <span class="c-dim block text-[11px]">区间最高</span>
                   <span id="mk-high" class="font-semibold">--</span>
                 </div>
-                <div class="subcard px-2.5 py-1.5">
-                  <span class="c-dim block">区间最低</span>
+                <div>
+                  <span class="c-dim block text-[11px]">区间最低</span>
                   <span id="mk-low" class="font-semibold">--</span>
                 </div>
-                <div class="subcard px-2.5 py-1.5">
-                  <span class="c-dim block">成交额/量</span>
+                <div>
+                  <span class="c-dim block text-[11px]">成交量/额</span>
                   <span id="mk-vol" class="font-semibold">--</span>
                 </div>
-                <a id="mk-tv-link" href="https://www.tradingview.com/chart/" target="_blank" rel="noopener" class="pill-gold py-2">TradingView ↗</a>
+                <div class="flex items-center gap-1.5 pl-2 border-l border-[var(--border-hair)]">
+                  <button id="btn-zen-chart" type="button" class="hidden lg:inline-flex pc-only px-2.5 py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-surface)] text-xs c-sub hover:text-white cursor-pointer" title="展开/收起左右侧栏进入纯粹全屏 K 线">
+                    展开全屏图
+                  </button>
+                  <a id="mk-tv-link" href="https://www.tradingview.com/chart/" target="_blank" rel="noopener" class="pill-gold py-1.5">TradingView ↗</a>
+                </div>
               </div>
             </div>
 
-            <!-- Timeframe Switcher + Crosshair OHLC Readout -->
-            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
-              <div id="mk-iv-tabs" class="flex items-center gap-1">
-                <button type="button" data-iv="15m" data-active="false" class="seg-btn">15m</button>
-                <button type="button" data-iv="1H" data-active="true" class="seg-btn">1H</button>
-                <button type="button" data-iv="4H" data-active="false" class="seg-btn">4H</button>
-                <button type="button" data-iv="1D" data-active="false" class="seg-btn">1D</button>
-                <button type="button" data-iv="1W" data-active="false" class="seg-btn">1W</button>
+            <!-- Timeframe Bar + Technical Indicator Toggles + OHLC HUD -->
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2 text-xs shrink-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <div id="mk-iv-tabs" class="flex items-center gap-0.5 bg-[var(--bg-surface)] p-0.5 rounded-lg border border-[var(--border-soft)]">
+                  <button type="button" data-iv="15m" data-active="false" class="seg-btn">15m</button>
+                  <button type="button" data-iv="1H" data-active="true" class="seg-btn">1H</button>
+                  <button type="button" data-iv="4H" data-active="false" class="seg-btn">4H</button>
+                  <button type="button" data-iv="1D" data-active="false" class="seg-btn">1D</button>
+                  <button type="button" data-iv="1W" data-active="false" class="seg-btn">1W</button>
+                </div>
+
+                <!-- Indicator Toggles -->
+                <div class="flex items-center gap-1">
+                  <button id="ind-ma" type="button" data-active="true" class="seg-btn border border-[var(--border-soft)]">MA 7/25</button>
+                  <button id="ind-boll" type="button" data-active="false" class="seg-btn border border-[var(--border-soft)]">BOLL</button>
+                  <button id="btn-reset-zoom" type="button" class="seg-btn border border-[var(--border-soft)]" title="重置缩放">重置视图</button>
+                </div>
               </div>
-              <div id="mk-ohlc-readout" class="tabular c-sub flex flex-wrap items-center gap-2.5">
+
+              <div id="mk-ohlc-readout" class="mono c-sub flex flex-wrap items-center gap-2.5 text-[12px]">
                 <span>移动光标查看单根 K 线 OHLC</span>
               </div>
             </div>
 
-            <!-- Real-Time Interactive K-Line Canvas -->
-            <div class="subcard p-2.5 relative flex-1 min-h-[340px] flex flex-col">
-              <div id="mk-loading" class="hidden absolute inset-0 z-10 flex items-center justify-center rounded-lg" style="background: rgba(17, 21, 29, 0.78);">
-                <span class="text-xs c-gold">正在直连交易所拉取真实 K 线...</span>
+            <!-- Interactive HiDPI K-Line Canvas Container -->
+            <div id="market-chart-card" class="subcard p-2.5 relative flex-1 min-h-[340px] flex flex-col">
+              <div id="mk-loading" class="hidden absolute inset-0 z-10 flex items-center justify-center rounded-lg" style="background: rgba(13, 17, 24, 0.8);">
+                <span class="text-xs c-gold mono">正在拉取实盘 K 线...</span>
               </div>
-              <div id="mk-chart-wrap" class="w-full h-[340px] relative select-none">
+              <div id="mk-chart-wrap" class="w-full h-[360px] relative select-none">
                 <canvas id="mk-canvas" class="w-full h-full block cursor-crosshair"></canvas>
               </div>
-              <div class="flex items-center justify-between text-xs c-dim pt-2 border-t border-[var(--border-soft)] mt-2 tabular">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] c-dim pt-2 border-t border-[var(--border-soft)] mt-2 mono shrink-0">
                 <div class="flex items-center gap-3">
-                  <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: #eab308;"></i> MA7</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: #f0b90b;"></i> MA7</span>
                   <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: #3b82f6;"></i> MA25</span>
-                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--red);"></i> 阳线</span>
-                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--green);"></i> 阴线</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: #94a3b8;"></i> BOLL</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--red);"></i> 阳</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--green);"></i> 阴</span>
                 </div>
                 <span id="mk-updated">--</span>
               </div>
             </div>
           </div>
+
+          <!-- PANE 3 (RIGHT, PC FULL-SCREEN ONLY): Contextual Quantitative Intelligence Rail -->
+          <aside id="market-context-rail" class="hidden card flex-col gap-3 shrink-0">
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--border-soft)]">
+              <span class="text-xs font-semibold tracking-tight">标的量化透视</span>
+              <span id="ctx-badge" class="pill-tag pill-gold-tag mono">--</span>
+            </div>
+            <div id="ctx-body" class="space-y-3 text-xs flex-1"></div>
+            <div class="pt-2.5 border-t border-[var(--border-soft)]">
+              <div class="text-[11px] c-dim mb-2">跨市场核心锚一键切换</div>
+              <div class="grid grid-cols-3 gap-1.5 text-xs mono" id="ctx-quick-picks">
+                <button type="button" data-jump="BTC" class="subcard py-1.5 text-center row-click font-medium">BTC</button>
+                <button type="button" data-jump="ETH" class="subcard py-1.5 text-center row-click font-medium">ETH</button>
+                <button type="button" data-jump="SOL" class="subcard py-1.5 text-center row-click font-medium">SOL</button>
+                <button type="button" data-jump="US10Y" class="subcard py-1.5 text-center row-click font-medium">US10Y</button>
+                <button type="button" data-jump="GOLD" class="subcard py-1.5 text-center row-click font-medium">GOLD</button>
+                <button type="button" data-jump="NQ" class="subcard py-1.5 text-center row-click font-medium">NQ</button>
+                <button type="button" data-jump="VIX" class="subcard py-1.5 text-center row-click font-medium">VIX</button>
+                <button type="button" data-jump="SMH" class="subcard py-1.5 text-center row-click font-medium">SMH</button>
+                <button type="button" data-jump="NVDA" class="subcard py-1.5 text-center row-click font-medium">NVDA</button>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <footer class="pt-2 pb-6 text-center text-xs c-dim leading-relaxed max-w-3xl mx-auto">
-        数据 100% 实时直连 CNN · CFTC · Deribit · OKX · Hyperliquid · DeFiLlama · Polymarket · Yahoo Finance 等公开权威源，全站标的均已打通「行情中心」实时 K 线跳转，零模拟行情、零 AI 主观加工。
+      <footer id="site-footer" class="pt-2 pb-6 text-center text-xs c-dim leading-relaxed max-w-3xl mx-auto">
+        数据 100% 实时直连 CNN · CFTC · Deribit · OKX · Hyperliquid · DeFiLlama · Polymarket · Yahoo Finance 等公开权威源，全站标的均已打通「全屏行情中心」实时 K 线联动，零模拟行情、零 AI 主观加工。
       </footer>
     </main>
 
-    <!-- H5 Bottom Tab Bar (fixed on mobile viewport, sticky inside desktop H5 frame) -->
-    <nav class="h5-nav-bottom fixed md:hidden bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--border-hair)] py-2.5 text-xs" style="background: rgba(11, 14, 20, 0.96); backdrop-filter: blur(10px); padding-bottom: max(10px, env(safe-area-inset-bottom));">
+    <!-- H5 Bottom Navigation Bar -->
+    <nav class="h5-nav-bottom fixed md:hidden bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--border-hair)] py-2.5 text-xs" style="background: rgba(10, 13, 19, 0.96); backdrop-filter: blur(12px); padding-bottom: max(10px, env(safe-area-inset-bottom));">
       <button type="button" data-tab="macro" class="flex flex-col items-center gap-0.5 c-gold font-semibold"><span>全景风向</span></button>
       <button type="button" data-tab="futures" class="flex flex-col items-center gap-0.5 c-sub"><span>合约大户</span></button>
       <button type="button" data-tab="options" class="flex flex-col items-center gap-0.5 c-sub"><span>期权交割</span></button>
@@ -763,7 +935,7 @@
           <h3 id="sheet-title" class="text-base font-semibold tracking-tight">--</h3>
           <p id="sheet-subtitle" class="text-xs c-sub mt-0.5">--</p>
         </div>
-        <button id="sheet-close" type="button" class="w-7 h-7 rounded-full bg-[var(--bg-sub)] border border-[var(--border-hair)] text-sm c-sub hover:text-white shrink-0 flex items-center justify-center" aria-label="关闭">×</button>
+        <button id="sheet-close" type="button" class="w-7 h-7 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hair)] text-sm c-sub hover:text-white shrink-0 flex items-center justify-center cursor-pointer" aria-label="关闭">×</button>
       </div>
       <div id="sheet-body" class="p-4 overflow-y-auto space-y-3.5 text-xs flex-1"></div>
     </div>
@@ -781,6 +953,7 @@
         tab: 'macro',
         prevTab: null,
         h5Mode: false,
+        zenChart: false,
         fomcIdx: 0,
         smartCoin: 'BTC',
         optCoin: 'BTC',
@@ -789,6 +962,13 @@
         marketSearch: '',
         activeSymbol: 'BTC',
         activeInterval: '1H',
+        showMA: true,
+        showBoll: false,
+        viewCount: 80,   // visible candlesticks for zoom
+        viewOffset: 0,   // offset from latest bar for pan
+        dragging: false,
+        dragStartX: 0,
+        dragStartOffset: 0,
         data: null,
         marketList: [],
         kline: null,
@@ -796,6 +976,10 @@
       };
 
       const TAB_NAMES = { macro: '全景风向', futures: '合约大户', options: '期权交割', market: '行情中心' };
+      const clientKlineCache = new Map();
+      let marketListInFlight = null;
+      let leadersStaticCache = null;
+      const IS_STATIC_HOST = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
 
       // ================================================================
       // FORMATTERS
@@ -830,16 +1014,91 @@
       }
 
       // ================================================================
-      // UNIVERSAL JUMP TO MARKET CENTER (核心跨模块跳转能力)
+      // DUAL-MODE DATA FETCHING (Node API + GitHub Pages Static-Live)
+      // ================================================================
+      async function fetchWithRetry(url, retries = 1) {
+        let lastErr;
+        for (let i = 0; i <= retries; i++) {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+          lastErr = new Error('HTTP ' + res.status);
+          if (i < retries) await new Promise(r => setTimeout(r, 400));
+        }
+        throw lastErr;
+      }
+
+      async function fetchLeadersSmart(symbols) {
+        if (!IS_STATIC_HOST) {
+          try {
+            return await fetchWithRetry(`/api/dashboard?action=quotes&symbols=${encodeURIComponent(symbols.join(','))}`, 0);
+          } catch {}
+        }
+        if (!leadersStaticCache) leadersStaticCache = await fetchWithRetry('./data/leaders.json', 0);
+        const wanted = new Set(symbols.map(s => s.toUpperCase()));
+        return { quotes: (leadersStaticCache.quotes || []).filter(q => wanted.has(q.symbol.toUpperCase())) };
+      }
+
+      async function fetchDirectCryptoKline(symbol, interval) {
+        const up = symbol.toUpperCase();
+        const okxMap = { BTC: 'BTC-USDT-SWAP', ETH: 'ETH-USDT-SWAP', SOL: 'SOL-USDT-SWAP', XRP: 'XRP-USDT-SWAP', DOGE: 'DOGE-USDT-SWAP', 'ETH-BTC': 'ETH-BTC' };
+        if (okxMap[up]) {
+          const instId = okxMap[up];
+          const [cRes, tRes] = await Promise.all([
+            fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${interval}&limit=100`),
+            fetch(`https://www.okx.com/api/v5/market/ticker?instId=${encodeURIComponent(instId)}`)
+          ]);
+          if (!cRes.ok || !tRes.ok) throw new Error('OKX unavailable');
+          const cJson = await cRes.json(), tJson = await tRes.json();
+          const candles = (cJson.data || []).slice().reverse().map(r => ({
+            t: Number(r[0]), o: Number(r[1]), h: Number(r[2]), l: Number(r[3]), c: Number(r[4]), v: Number(r[7] || r[5] || 0)
+          }));
+          const tk = tJson.data?.[0];
+          const last = Number(tk?.last || candles.at(-1)?.c || 0);
+          const open24 = Number(tk?.open24h || candles[0]?.o || last);
+          const item = ui.marketList.find(x => x.symbol.toUpperCase() === up);
+          return {
+            symbol: up, name: item?.name || up, category: 'crypto', unit: up === 'ETH-BTC' ? 'BTC' : 'USD',
+            tv: item?.tv || up, interval, provider: 'OKX 实盘直连',
+            price: last, chgPct: open24 ? +(((last - open24) / open24) * 100).toFixed(2) : 0,
+            high24h: Number(tk?.high24h || last), low24h: Number(tk?.low24h || last),
+            vol24h: Number(tk?.volCcy24h || 0) * (up === 'ETH-BTC' ? 1 : last),
+            updatedAt: new Date().toISOString(), candles
+          };
+        }
+        if (up === 'HYPE') {
+          const ivMap = { '15m': ['15m', 900000], '1H': ['1h', 3600000], '4H': ['4h', 14400000], '1D': ['1d', 86400000], '1W': ['1w', 604800000] };
+          const [hlIv, step] = ivMap[interval] || ivMap['1H'];
+          const endTime = Date.now(), startTime = endTime - step * 100;
+          const r = await fetch('https://api.hyperliquid.xyz/info', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: hlIv, startTime, endTime } })
+          });
+          if (!r.ok) throw new Error('HL unavailable');
+          const raw = await r.json();
+          const candles = raw.map(x => ({ t: Number(x.t), o: Number(x.o), h: Number(x.h), l: Number(x.l), c: Number(x.c), v: Number(x.v) * Number(x.c) }));
+          const last = candles.at(-1)?.c || 0, first = candles[Math.max(0, candles.length - 24)]?.o || last;
+          return {
+            symbol: 'HYPE', name: 'Hyperliquid 永续', category: 'crypto', unit: 'USD', tv: 'OKX:HYPEUSDT.P',
+            interval, provider: 'Hyperliquid 直连',
+            price: last, chgPct: first ? +(((last - first) / first) * 100).toFixed(2) : 0,
+            high24h: Math.max(...candles.slice(-24).map(c => c.h)), low24h: Math.min(...candles.slice(-24).map(c => c.l)),
+            vol24h: candles.slice(-24).reduce((s, c) => s + c.v, 0),
+            updatedAt: new Date().toISOString(), candles
+          };
+        }
+        throw new Error('Not direct crypto');
+      }
+
+      // ================================================================
+      // UNIVERSAL JUMP TO MARKET CENTER
       // ================================================================
       function jumpToMarket(symbol, defaultInterval = '') {
         if (!symbol) return;
         closeSheet();
-        if (ui.tab !== 'market') {
-          ui.prevTab = ui.tab;
-        }
+        if (ui.tab !== 'market') ui.prevTab = ui.tab;
         ui.tab = 'market';
         ui.activeSymbol = symbol;
+        ui.viewOffset = 0;
         const found = ui.marketList.find(x => x.symbol.toUpperCase() === symbol.toUpperCase());
         const isCrypto = found ? found.category === 'crypto' : ['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'DOGE', 'ETH-BTC'].includes(symbol.toUpperCase());
         ui.activeInterval = defaultInterval || (isCrypto ? '1H' : '1D');
@@ -847,14 +1106,14 @@
         try {
           const targetHash = `#market/${encodeURIComponent(symbol)}`;
           if (location.hash !== targetHash) history.pushState(null, '', targetHash);
-        } catch { /* ignore in sandboxed iframe */ }
+        } catch {}
 
         syncLayout(true);
+        renderContextRail();
         loadKline(ui.activeSymbol, ui.activeInterval).finally(() => loadMarketListIfNeeded());
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (ui.h5Mode || window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
-      // Delegate [data-jump] clicks anywhere in the page
       document.addEventListener('click', e => {
         const target = e.target.closest('[data-jump]');
         if (target) {
@@ -866,7 +1125,7 @@
       // ================================================================
       // SVG AREA CHART FOR DRILL-DOWNS
       // ================================================================
-      function buildAreaChartSvg(points, color = '#eab308', height = 135, labels = null) {
+      function buildAreaChartSvg(points, color = '#f0b90b', height = 135, labels = null) {
         if (!points || points.length < 2) return '<div class="py-8 text-center c-dim">暂无历史序列数据</div>';
         const vals = points.map(p => Number(p.y));
         const min = Math.min(...vals), max = Math.max(...vals), span = Math.max(max - min, 0.001);
@@ -882,11 +1141,11 @@
         const xHtml = labels ? labels.map((lb, idx) => {
           const x = padX + (idx / Math.max(1, labels.length - 1)) * (w - padX * 2);
           const anchor = idx === 0 ? 'start' : idx === labels.length - 1 ? 'end' : 'middle';
-          return `<text x="${x.toFixed(1)}" y="${h - 4}" text-anchor="${anchor}" fill="#647087" font-size="12">${lb}</text>`;
+          return `<text x="${x.toFixed(1)}" y="${h - 4}" text-anchor="${anchor}" fill="#5c687e" font-size="11">${lb}</text>`;
         }).join('') : '';
         return `
           <svg viewBox="0 0 ${w} ${h}" class="w-full" style="height:${h}px;">
-            <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.34" /><stop offset="100%" stop-color="${color}" stop-opacity="0.01" /></linearGradient></defs>
+            <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.32" /><stop offset="100%" stop-color="${color}" stop-opacity="0.01" /></linearGradient></defs>
             <path d="${areaPath}" fill="url(#${gid})" />
             <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="${color}" />
@@ -903,6 +1162,34 @@
       }
       function closeSheet() {
         document.getElementById('sheet-backdrop').classList.add('hidden');
+      }
+
+      // ================================================================
+      // HEADER QUICK TICKER TAPE (XL PC)
+      // ================================================================
+      function renderHeaderTickerTape() {
+        const el = document.getElementById('header-ticker-tape');
+        if (!el || !ui.data) return;
+        const btc = ui.data.futures?.oiRows?.find(r => r.sym === 'BTC');
+        const eth = ui.data.futures?.oiRows?.find(r => r.sym === 'ETH');
+        const y10 = ui.data.macro?.yields?.y10;
+        const vix = ui.data.macro?.vix?.vix;
+        const gold = ui.data.macro?.yields?.goldPrice;
+        const goldChg = ui.data.macro?.yields?.goldChg;
+        const chips = [
+          btc && { sym: 'BTC', txt: `$${Math.round(btc.price).toLocaleString()}`, chg: btc.chg24 },
+          eth && { sym: 'ETH', txt: `$${Math.round(eth.price).toLocaleString()}`, chg: eth.chg24 },
+          gold && { sym: 'GOLD', txt: `$${Math.round(gold).toLocaleString()}`, chg: goldChg },
+          y10 != null && { sym: 'US10Y', txt: `${y10.toFixed(2)}%`, chg: ui.data.macro?.yields?.y10Chg },
+          vix && { sym: 'VIX', txt: vix.price.toFixed(2), chg: vix.chgPct }
+        ].filter(Boolean);
+        el.innerHTML = chips.map((c, idx) => `
+          <button type="button" data-jump="${c.sym}" class="${idx >= 3 ? 'hidden 2xl:flex' : 'flex'} px-2 py-1 rounded-md hover:bg-[var(--bg-hover)] items-center gap-1.5 transition cursor-pointer shrink-0">
+            <span class="c-sub font-medium">${c.sym}</span>
+            <span class="text-white font-semibold">${c.txt}</span>
+            ${c.chg != null ? `<span class="${c.chg >= 0 ? 'c-red' : 'c-green'} text-[11px]">${fmtPct(c.chg, 1)}</span>` : ''}
+          </button>
+        `).join('');
       }
 
       // ================================================================
@@ -927,10 +1214,10 @@
             return `
               <div data-factor-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1 px-1.5 rounded-md row-click">
                 <span class="col-span-3 c-sub truncate">${f.name}</span>
-                <div class="col-span-5 h-1.5 rounded-full bg-[#1e2533] overflow-hidden">
+                <div class="col-span-5 h-1.5 rounded-full bg-[#1c2332] overflow-hidden">
                   <div class="h-full rounded-full" style="width:${Math.max(4, f.score)}%; background:${barColor};"></div>
                 </div>
-                <span class="col-span-1 text-right font-semibold tabular">${f.score}</span>
+                <span class="col-span-1 text-right font-semibold mono">${f.score}</span>
                 <span class="col-span-3 text-right font-medium whitespace-nowrap" style="color:${fst.color};">${f.rating}</span>
               </div>
             `;
@@ -940,8 +1227,8 @@
               const f = us.factors[Number(el.dataset.factorIdx)];
               openSheet(`CNN 因子 · ${f.name}`, `当前分值 ${f.score}（${f.rating}） · 近 60 日历史趋势`, `
                 <div class="subcard p-3">
-                  <div class="flex justify-between mb-2"><span class="c-sub">60日走势曲线</span><span class="font-semibold c-gold tabular">${f.score} · ${f.rating}</span></div>
-                  ${buildAreaChartSvg(f.history, f.score > 55 ? '#f43f5e' : f.score < 45 ? '#10b981' : '#eab308', 160, ['60日前', '30日前', '最新'])}
+                  <div class="flex justify-between mb-2"><span class="c-sub">60日走势曲线</span><span class="font-semibold c-gold mono">${f.score} · ${f.rating}</span></div>
+                  ${buildAreaChartSvg(f.history, f.score > 55 ? '#f6465d' : f.score < 45 ? '#0ecb81' : '#f0b90b', 160, ['60日前', '30日前', '最新'])}
                 </div>
               `);
             });
@@ -959,13 +1246,12 @@
           document.getElementById('crypto-week').textContent = `上周 ${cr.week}`;
         }
 
-        // Volatility Term Structure
         const vix = m.vix;
         if (vix) {
           const inverted = vix.vix9d.price > vix.vix.price || vix.vix.price > vix.vix3m.price;
           const vp = document.getElementById('vix-status-pill');
           vp.textContent = inverted ? `期限倒挂 · 恐慌预警 · ${vix.ratio}` : `陡峭升水 · 情绪宽松 · ${vix.ratio}`;
-          vp.className = 'pill-tag tabular ' + (inverted ? 'pill-red' : 'pill-green');
+          vp.className = 'pill-tag mono ' + (inverted ? 'pill-red' : 'pill-green');
           const setV = (id, obj) => {
             document.getElementById(id + '-val').textContent = obj.price.toFixed(2);
             const ce = document.getElementById(id + '-chg');
@@ -981,51 +1267,28 @@
         document.getElementById('eth-dvol-val').textContent = m.dvol.eth != null ? `${m.dvol.eth}%` : '--';
         document.getElementById('eth-dvol-chg').textContent = m.dvol.ethChg != null ? `${fmtPct(m.dvol.ethChg, 1)} ›` : '行情 ›';
 
-        // Cross-Asset Ratios (all wired to Market Center via data-jump)
         const r = m.ratios || {};
         const ratioCards = [
-          r.goldSilver && {
-            title: '金银比', pair: 'XAU / XAG ›', jump: r.goldSilver.marketSymbol,
-            val: `${r.goldSilver.value}<span class="text-xs font-normal c-sub ml-0.5">倍</span>`,
-            chg: r.goldSilver.chgPct,
-            tag: r.goldSilver.value >= 80 ? '避险极值 · 白银低估' : r.goldSilver.value <= 65 ? '白银强势修复' : '历史中枢区间',
-            tagCls: r.goldSilver.value >= 80 ? 'pill-gold-tag' : 'pill-green'
-          },
-          r.copperGold && {
-            title: '铜金比', pair: 'HG / XAU ×1000 ›', jump: r.copperGold.marketSymbol,
-            val: `${r.copperGold.value}`, chg: r.copperGold.chgPct,
-            tag: r.copperGold.chgPct >= 0 ? '复苏定价升温' : '避险防御占优',
-            tagCls: r.copperGold.chgPct >= 0 ? 'pill-red' : 'pill-green'
-          },
-          r.ndxSpx && {
-            title: '纳指/标普比', pair: 'NDX / SPX ›', jump: r.ndxSpx.marketSymbol,
-            val: `${r.ndxSpx.value}`, chg: r.ndxSpx.chgPct,
-            tag: r.ndxSpx.chgPct >= 0 ? '科技成长领涨' : '防御价值股抗跌',
-            tagCls: r.ndxSpx.chgPct >= 0 ? 'pill-red' : 'pill-green'
-          },
-          r.ethBtc && {
-            title: 'ETH/BTC 汇率', pair: 'ETH / BTC ›', jump: r.ethBtc.marketSymbol,
-            val: `${r.ethBtc.value}`, chg: r.ethBtc.chgPct,
-            tag: r.ethBtc.value < 0.04 ? 'BTC吸血强势区' : '山寨扩散窗口',
-            tagCls: r.ethBtc.value < 0.04 ? 'pill-green' : 'pill-red'
-          }
+          r.goldSilver && { title: '金银比', pair: 'XAU / XAG ›', jump: r.goldSilver.marketSymbol, val: `${r.goldSilver.value}<span class="text-xs font-normal c-sub ml-0.5">倍</span>`, chg: r.goldSilver.chgPct, tag: r.goldSilver.value >= 80 ? '避险极值 · 白银低估' : r.goldSilver.value <= 65 ? '白银强势修复' : '历史中枢区间', tagCls: r.goldSilver.value >= 80 ? 'pill-gold-tag' : 'pill-green' },
+          r.copperGold && { title: '铜金比', pair: 'HG / XAU ×1000 ›', jump: r.copperGold.marketSymbol, val: `${r.copperGold.value}`, chg: r.copperGold.chgPct, tag: r.copperGold.chgPct >= 0 ? '复苏定价升温' : '避险防御占优', tagCls: r.copperGold.chgPct >= 0 ? 'pill-red' : 'pill-green' },
+          r.ndxSpx && { title: '纳指/标普比', pair: 'NDX / SPX ›', jump: r.ndxSpx.marketSymbol, val: `${r.ndxSpx.value}`, chg: r.ndxSpx.chgPct, tag: r.ndxSpx.chgPct >= 0 ? '科技成长领涨' : '防御价值股抗跌', tagCls: r.ndxSpx.chgPct >= 0 ? 'pill-red' : 'pill-green' },
+          r.ethBtc && { title: 'ETH/BTC 汇率', pair: 'ETH / BTC ›', jump: r.ethBtc.marketSymbol, val: `${r.ethBtc.value}`, chg: r.ethBtc.chgPct, tag: r.ethBtc.value < 0.04 ? 'BTC吸血强势区' : '山寨扩散窗口', tagCls: r.ethBtc.value < 0.04 ? 'pill-green' : 'pill-red' }
         ].filter(Boolean);
 
         document.getElementById('ratios-grid').innerHTML = ratioCards.map(c => `
           <div data-jump="${c.jump}" class="subcard p-3 row-click" title="点击跳转 ${c.jump} 行情中心 K 线">
             <div class="flex items-center justify-between text-xs mb-1">
-              <span class="font-medium">${c.title}</span>
-              <span class="c-gold truncate ml-1">${c.pair}</span>
+              <span class="font-medium font-sans">${c.title}</span>
+              <span class="c-gold truncate ml-1 font-sans">${c.pair}</span>
             </div>
             <div class="flex items-baseline justify-between gap-1 mb-2">
-              <span class="text-lg font-bold">${c.val}</span>
+              <span class="text-lg font-bold tracking-tight">${c.val}</span>
               <span class="text-xs font-medium ${c.chg >= 0 ? 'c-red' : 'c-green'}">${fmtPct(c.chg)}</span>
             </div>
-            <span class="pill-tag ${c.tagCls}">${c.tag}</span>
+            <span class="pill-tag font-sans ${c.tagCls}">${c.tag}</span>
           </div>
         `).join('');
 
-        // Stablecoin Printer
         const st = m.stables;
         if (st) {
           document.getElementById('stable-total').textContent = fmtUsd(st.totalUsd);
@@ -1034,16 +1297,15 @@
           s7.className = 'text-xs mt-1 ' + (st.chg7dUsd >= 0 ? 'c-red' : 'c-green');
           const s30 = document.getElementById('stable-30d');
           s30.textContent = fmtUsd(st.chg30dUsd);
-          s30.className = 'text-lg font-bold ' + (st.chg30dUsd >= 0 ? 'c-red' : 'c-red');
+          s30.className = 'text-lg font-bold tracking-tight ' + (st.chg30dUsd >= 0 ? 'c-red' : 'c-red');
           document.getElementById('stable-regime').textContent = st.chg30dUsd < 0 ? '净赎回抽水 · 存量防御' : '净增发注水 · 增量进攻';
-          const colors = ['#10b981', '#3b82f6', '#eab308', '#64748b'];
+          const colors = ['#0ecb81', '#3b82f6', '#f0b90b', '#5b677d'];
           document.getElementById('stable-bar').innerHTML = st.dominance.map((d, i) => `<div style="width:${d.pct}%; background:${colors[i]};"></div>`).join('');
           document.getElementById('stable-legend').innerHTML = st.dominance.map((d, i) => `
             <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-sm inline-block" style="background:${colors[i]};"></i><span>${d.symbol}</span><strong class="text-white">${d.pct}%</strong></span>
           `).join('');
         }
 
-        // FOMC Meetings & Treasury Yield Anchors (clickable -> Market Center)
         const meetings = m.fomcMeetings || [];
         if (meetings.length) {
           if (ui.fomcIdx >= meetings.length) ui.fomcIdx = 0;
@@ -1061,8 +1323,8 @@
             return `
               <div class="grid grid-cols-12 items-center gap-2">
                 <span class="col-span-3 truncate">${o.label}</span>
-                <div class="col-span-7 h-2 rounded-full bg-[#1d2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(1.5, o.pct)}%; background:${barColor};"></div></div>
-                <span class="col-span-2 text-right font-semibold tabular" style="color:${barColor};">${o.pct.toFixed(1)}%</span>
+                <div class="col-span-7 h-2 rounded-full bg-[#1c2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(1.5, o.pct)}%; background:${barColor};"></div></div>
+                <span class="col-span-2 text-right font-semibold mono" style="color:${barColor};">${o.pct.toFixed(1)}%</span>
               </div>
             `;
           }).join('');
@@ -1077,13 +1339,12 @@
             { label: '美元 DXY ›', val: y.dxy != null ? y.dxy.toFixed(2) : '--', cls: 'text-white', jump: 'DXY' }
           ].map(a => `
             <div data-jump="${a.jump}" class="subcard p-2.5 row-click" title="点击跳转 ${a.jump} 行情中心 K 线">
-              <div class="c-dim mb-1 truncate">${a.label}</div>
+              <div class="c-dim mb-1 truncate font-sans">${a.label}</div>
               <div class="font-bold text-sm ${a.cls}">${a.val}</div>
             </div>
           `).join('');
         }
 
-        // Polymarket Predictions
         document.getElementById('poly-list').innerHTML = (m.predictions || []).map((p, idx) => {
           const barCol = p.leadPct >= 70 ? 'var(--red)' : p.leadPct >= 35 ? 'var(--gold)' : 'var(--gray-bar)';
           return `
@@ -1095,10 +1356,10 @@
                 </div>
                 <span class="c-dim shrink-0">&gt;</span>
               </div>
-              <div class="flex items-center justify-between gap-3 text-xs tabular">
+              <div class="flex items-center justify-between gap-3 text-xs mono">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
-                  <span class="truncate c-sub">${p.leadLabel} <strong style="color:${barCol};">${p.leadPct.toFixed(1)}%</strong></span>
-                  <div class="flex-1 h-1.5 rounded-full bg-[#1f2636] overflow-hidden max-w-[140px]">
+                  <span class="truncate c-sub font-sans">${p.leadLabel} <strong class="mono" style="color:${barCol};">${p.leadPct.toFixed(1)}%</strong></span>
+                  <div class="flex-1 h-1.5 rounded-full bg-[#1c2332] overflow-hidden max-w-[140px]">
                     <div class="h-full rounded-full" style="width:${Math.max(2, p.leadPct)}%; background:${barCol};"></div>
                   </div>
                 </div>
@@ -1111,38 +1372,35 @@
         document.querySelectorAll('[data-poly-idx]').forEach(el => {
           el.addEventListener('click', () => {
             const p = m.predictions[Number(el.dataset.polyIdx)];
-            openSheet(
-              p.title,
-              `Polymarket 真金盘口 · 24h成交 ${fmtUsd(p.vol24h)} · 总池 ${fmtUsd(p.totalVol)}`,
-              `<div class="space-y-2.5">
+            openSheet(p.title, `Polymarket 真金盘口 · 24h成交 ${fmtUsd(p.vol24h)} · 总池 ${fmtUsd(p.totalVol)}`, `
+              <div class="space-y-2.5">
                 ${p.subMarkets.map(sm => `
                   <div class="subcard p-3">
-                    <div class="flex justify-between mb-1.5"><span class="font-medium">${sm.label}</span><span class="font-bold c-gold tabular">${sm.pct.toFixed(1)}%</span></div>
-                    <div class="w-full h-2 rounded-full bg-[#1d2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(2, sm.pct)}%; background: var(--gold);"></div></div>
+                    <div class="flex justify-between mb-1.5"><span class="font-medium">${sm.label}</span><span class="font-bold c-gold mono">${sm.pct.toFixed(1)}%</span></div>
+                    <div class="w-full h-2 rounded-full bg-[#1c2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(2, sm.pct)}%; background: var(--gold);"></div></div>
                   </div>
                 `).join('')}
                 <div class="grid ${p.relatedSymbol ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-                  ${p.relatedSymbol ? `<button type="button" data-jump="${p.relatedSymbol}" class="py-2.5 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看 ${p.relatedSymbol} 实盘 K 线 ›</button>` : ''}
-                  <a href="${p.url}" target="_blank" rel="noopener" class="py-2.5 rounded-xl border border-[var(--border-hair)] bg-[var(--bg-sub)] text-white font-medium text-center">Polymarket 实盘 ↗</a>
+                  ${p.relatedSymbol ? `<button type="button" data-jump="${p.relatedSymbol}" class="py-2.5 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center cursor-pointer">查看 ${p.relatedSymbol} 实盘 K 线 ›</button>` : ''}
+                  <a href="${p.url}" target="_blank" rel="noopener" class="py-2.5 rounded-xl border border-[var(--border-hair)] bg-[var(--bg-surface)] text-white font-medium text-center">Polymarket 实盘 ↗</a>
                 </div>
-              </div>`
-            );
+              </div>
+            `);
           });
         });
 
-        // US Sectors (click row -> live leader quotes + direct jump to Market Center!)
         const secs = m.sectors || [];
         const maxAbs = Math.max(...secs.map(s => Math.abs(s.chgPct)), 1);
         document.getElementById('sector-list').innerHTML = secs.map((s, idx) => {
           const pos = s.chgPct >= 0;
           const pctW = Math.min(100, (Math.abs(s.chgPct) / maxAbs) * 100);
           return `
-            <div data-sec-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1.5 px-1.5 rounded-lg row-click tabular">
+            <div data-sec-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1.5 px-1.5 rounded-lg row-click mono">
               <div class="col-span-4 truncate">
                 <span class="font-semibold text-white">${s.ticker}</span>
-                <span class="c-sub ml-1">${s.name}</span>
+                <span class="c-sub font-sans ml-1">${s.name}</span>
               </div>
-              <div class="col-span-3 h-1.5 rounded-full bg-[#1d2332] overflow-hidden">
+              <div class="col-span-3 h-1.5 rounded-full bg-[#1c2332] overflow-hidden">
                 <div class="h-full rounded-full" style="width:${Math.max(4, pctW).toFixed(0)}%; background:${pos ? 'var(--red)' : 'var(--green)'};"></div>
               </div>
               <div class="col-span-2 text-right c-sub whitespace-nowrap">$${s.price.toFixed(2)}</div>
@@ -1154,14 +1412,12 @@
         document.querySelectorAll('[data-sec-idx]').forEach(el => {
           el.addEventListener('click', async () => {
             const s = secs[Number(el.dataset.secIdx)];
-            openSheet(
-              `${s.ticker} · ${s.name}`,
-              `ETF 最新价 $${s.price.toFixed(2)}（${fmtPct(s.chgPct)}） · 点击任意龙头直达行情中心 K 线`,
-              `<button type="button" data-jump="${s.ticker}" class="w-full py-2.5 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">
-                进入行情中心查看 ${s.ticker} 实时 K 线 ›
+            openSheet(`${s.ticker} · ${s.name}`, `ETF 最新价 $${s.price.toFixed(2)}（${fmtPct(s.chgPct)}） · 点击任意龙头直达行情中心 K 线`, `
+              <button type="button" data-jump="${s.ticker}" class="w-full py-2.5 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center cursor-pointer">
+                进入全屏行情中心查看 ${s.ticker} 实时 K 线 ›
               </button>
-              <div id="sector-leaders-box" class="space-y-2 tabular"><div class="py-4 text-center c-sub">正在实时拉取成分股报价...</div></div>`
-            );
+              <div id="sector-leaders-box" class="space-y-2 mono"><div class="py-4 text-center c-sub">正在实时拉取成分股报价...</div></div>
+            `);
             try {
               const j = await fetchLeadersSmart(s.leaders);
               const box = document.getElementById('sector-leaders-box');
@@ -1172,7 +1428,7 @@
                       <span class="w-5 h-5 rounded-md bg-[var(--gold-soft)] c-gold flex items-center justify-center font-semibold shrink-0">${i + 1}</span>
                       <div class="min-w-0">
                         <div class="font-semibold text-sm">${q.symbol}</div>
-                        <div class="c-dim truncate">${q.name}</div>
+                        <div class="c-dim font-sans truncate">${q.name}</div>
                       </div>
                     </div>
                     <div class="text-right shrink-0">
@@ -1184,49 +1440,36 @@
               }
             } catch {
               const box = document.getElementById('sector-leaders-box');
-              if (box) {
-                box.innerHTML = s.leaders.map((tk, i) => `
-                  <div data-jump="${tk}" class="subcard px-3.5 py-2.5 flex items-center justify-between row-click">
-                    <span class="font-semibold">${i + 1}. ${tk}</span>
-                    <span class="c-gold">查看 K 线 ›</span>
-                  </div>
-                `).join('');
-              }
+              if (box) box.innerHTML = s.leaders.map((tk, i) => `<div data-jump="${tk}" class="subcard px-3.5 py-2.5 flex items-center justify-between row-click"><span class="font-semibold">${i + 1}. ${tk}</span><span class="c-gold">查看 K 线 ›</span></div>`).join('');
             }
           });
         });
       }
 
       // ================================================================
-      // RENDER TAB 2: 合约大户 (ALL ROWS LINKED TO MARKET CENTER!)
+      // RENDER TAB 2: 合约大户
       // ================================================================
       function renderFutures() {
         const f = ui.data.futures;
-        document.getElementById('futures-ex-pills').innerHTML = (f.exchanges || []).map(ex => `
-          <span class="pill-tag ${ex.ok ? 'pill-green' : 'pill-gray'}">${ex.name} ${ex.ok ? '实时' : '降级'}</span>
-        `).join('');
+        document.getElementById('futures-ex-pills').innerHTML = (f.exchanges || []).map(ex => `<span class="pill-tag ${ex.ok ? 'pill-green' : 'pill-gray'}">${ex.name} ${ex.ok ? '实时' : '降级'}</span>`).join('');
 
         document.getElementById('oi-tbody').innerHTML = (f.oiRows || []).map(r => {
           const regCls = r.regime.includes('上攻') || r.regime.includes('逼空') ? 'pill-red'
                        : r.regime.includes('打压') || r.regime.includes('踩踏') ? 'pill-green'
                        : r.regime.includes('回补') ? 'pill-gold-tag' : 'pill-gray';
           return `
-            <tr data-jump="${r.marketSymbol}" class="row-click" title="点击跳转 ${r.sym} 实时 K 线">
+            <tr data-jump="${r.marketSymbol}" class="row-click" title="点击跳转 ${r.sym} 全屏 K 线">
               <td class="font-semibold">${r.sym}</td>
-              <td class="text-right">
-                <div>${fmtPx(r.price)}</div>
-                <div class="${r.chg24 >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.chg24)}</div>
-              </td>
+              <td class="text-right"><div>${fmtPx(r.price)}</div><div class="${r.chg24 >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.chg24)}</div></td>
               <td class="text-right font-medium">${fmtUsd(r.oiUsd)}</td>
               <td class="text-right ${r.oiChg24 == null ? 'c-dim' : (r.oiChg24 >= 0 ? 'c-red' : 'c-green')}">${r.oiChg24 != null ? fmtPct(r.oiChg24) : '--'}</td>
               <td class="text-right ${r.funding >= 0 ? 'c-red' : 'c-green'}">${r.funding != null ? (r.funding >= 0 ? '+' : '') + r.funding.toFixed(4) + '%' : '--'}</td>
-              <td><span class="pill-tag ${regCls}">${r.regime}</span></td>
-              <td class="text-right"><span class="jump-chip">K线 ›</span></td>
+              <td><span class="pill-tag font-sans ${regCls}">${r.regime}</span></td>
+              <td class="text-right"><span class="jump-chip font-sans">K线 ›</span></td>
             </tr>
           `;
         }).join('');
 
-        // Liquidations (each row jumps to Market Center)
         const l = f.liquidations || { longUsd: 0, shortUsd: 0, feed: [] };
         const tot = Math.max(1, l.longUsd + l.shortUsd);
         const lPct = Math.round((l.longUsd / tot) * 100), sPct = 100 - lPct;
@@ -1240,19 +1483,11 @@
 
         document.getElementById('liq-list').innerHTML = (l.feed || []).map(it => `
           <div data-jump="${it.marketSymbol}" class="py-2 px-1 rounded flex items-center justify-between gap-2 row-click">
-            <div class="flex items-center gap-2">
-              <span class="pill-tag ${it.side === 'long' ? 'pill-green' : 'pill-red'}">${it.side === 'long' ? '多单强平' : '空单强平'}</span>
-              <span class="font-medium">${it.sym}</span>
-            </div>
-            <div class="text-right">
-              <span class="font-semibold">${fmtUsd(it.usd)}</span>
-              <span class="c-dim ml-1">@ ${fmtPx(it.px)}</span>
-              <span class="c-gold ml-1">›</span>
-            </div>
+            <div class="flex items-center gap-2"><span class="pill-tag font-sans ${it.side === 'long' ? 'pill-green' : 'pill-red'}">${it.side === 'long' ? '多单强平' : '空单强平'}</span><span class="font-medium">${it.sym}</span></div>
+            <div class="text-right"><span class="font-semibold">${fmtUsd(it.usd)}</span><span class="c-dim ml-1">@ ${fmtPx(it.px)}</span><span class="c-gold ml-1">›</span></div>
           </div>
         `).join('') || '<div class="py-4 text-center c-dim">暂无近期大额强平样本</div>';
 
-        // 100% Real OKX Smart Money Metrics
         const sm = f.smartMoney?.[ui.smartCoin] || {};
         const bars = [
           { label: '顶级大户持仓量多空比 (资金权重)', v: sm.topPosLong },
@@ -1265,14 +1500,8 @@
           const sh = +(100 - b.v).toFixed(1);
           return `
             <div>
-              <div class="flex justify-between mb-1 tabular">
-                <span class="c-sub">${b.label}</span>
-                <span><strong class="c-red">多 ${b.v}%</strong> / <strong class="c-green">空 ${sh}%</strong></span>
-              </div>
-              <div class="w-full h-2 rounded-full overflow-hidden flex bg-[#1e2533]">
-                <div style="width:${b.v}%; background: var(--red);"></div>
-                <div style="width:${sh}%; background: var(--green);"></div>
-              </div>
+              <div class="flex justify-between mb-1 mono"><span class="c-sub font-sans">${b.label}</span><span><strong class="c-red">多 ${b.v}%</strong> / <strong class="c-green">空 ${sh}%</strong></span></div>
+              <div class="w-full h-2 rounded-full overflow-hidden flex bg-[#1c2332]"><div style="width:${b.v}%; background: var(--red);"></div><div style="width:${sh}%; background: var(--green);"></div></div>
             </div>
           `;
         }).join('');
@@ -1285,18 +1514,17 @@
         }
         document.getElementById('smart-note').textContent = note;
 
-        // CFTC COT Table (every row jumps to real Futures K-line in Market Center!)
         const cftc = f.cftc || { asOf: '--', rows: [] };
         document.getElementById('cftc-date').textContent = `截至 ${cftc.asOf}`;
         document.getElementById('cftc-tbody').innerHTML = cftc.rows.map(r => `
-          <tr data-jump="${r.marketSymbol}" class="row-click" title="点击跳转 ${r.name} (${r.marketSymbol}) 实盘 K 线">
-            <td class="font-medium">${r.name} <span class="c-dim">${r.marketSymbol}</span></td>
+          <tr data-jump="${r.marketSymbol}" class="row-click" title="点击跳转 ${r.name} (${r.marketSymbol}) 全屏 K 线">
+            <td class="font-medium font-sans">${r.name} <span class="c-dim mono">${r.marketSymbol}</span></td>
             <td class="text-right font-semibold ${r.amNet >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.amNet, 1)}</td>
             <td class="text-right ${r.amChg >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.amChg, 1)}</td>
             <td class="text-right font-semibold ${r.hfNet >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.hfNet, 1)}</td>
             <td class="text-right ${r.hfChg >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.hfChg, 1)}</td>
-            <td><span class="pill-tag pill-gray">${r.tag}</span></td>
-            <td class="text-right"><span class="jump-chip">K线 ›</span></td>
+            <td><span class="pill-tag font-sans pill-gray">${r.tag}</span></td>
+            <td class="text-right"><span class="jump-chip font-sans">K线 ›</span></td>
           </tr>
         `).join('');
       }
@@ -1325,19 +1553,17 @@
           const svgW = Math.max(360, padL + padR + strikes.length * colW);
           document.getElementById('opt-chart').innerHTML = `
             <svg viewBox="0 0 ${svgW} ${svgH}" style="min-width:${svgW}px; width:100%; height:156px;">
-              <line x1="${padL}" y1="${14 + chartH}" x2="${svgW - padR}" y2="${14 + chartH}" stroke="#222938" stroke-width="1" />
+              <line x1="${padL}" y1="${14 + chartH}" x2="${svgW - padR}" y2="${14 + chartH}" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
               ${strikes.map((s, i) => {
-                const x = padL + i * colW;
-                const cH = (s.call / maxOi) * chartH;
-                const pH = (s.put / maxOi) * chartH;
+                const x = padL + i * colW, cH = (s.call / maxOi) * chartH, pH = (s.put / maxOi) * chartH;
                 const isPain = s.k === pool.maxPain;
                 const lb = s.k >= 10000 ? (s.k / 1000) + 'k' : s.k.toLocaleString();
                 return `
                   <g>
-                    ${isPain ? `<line x1="${x + 20}" y1="6" x2="${x + 20}" y2="${chartH + 14}" stroke="#eab308" stroke-width="1.5" stroke-dasharray="3 3" />` : ''}
-                    <rect x="${x + 5}" y="${14 + chartH - cH}" width="14" height="${cH.toFixed(1)}" rx="2" fill="#f43f5e" opacity="0.9" />
-                    <rect x="${x + 21}" y="${14 + chartH - pH}" width="14" height="${pH.toFixed(1)}" rx="2" fill="#10b981" opacity="0.9" />
-                    <text x="${x + 20}" y="${svgH - 4}" text-anchor="middle" fill="${isPain ? '#eab308' : '#94a0b8'}" font-size="12" font-weight="${isPain ? '700' : '400'}" class="tabular">${lb}</text>
+                    ${isPain ? `<line x1="${x + 20}" y1="6" x2="${x + 20}" y2="${chartH + 14}" stroke="#f0b90b" stroke-width="1.5" stroke-dasharray="3 3" />` : ''}
+                    <rect x="${x + 5}" y="${14 + chartH - cH}" width="14" height="${cH.toFixed(1)}" rx="2" fill="#f6465d" opacity="0.9" />
+                    <rect x="${x + 21}" y="${14 + chartH - pH}" width="14" height="${pH.toFixed(1)}" rx="2" fill="#0ecb81" opacity="0.9" />
+                    <text x="${x + 20}" y="${svgH - 4}" text-anchor="middle" fill="${isPain ? '#f0b90b' : '#8e9bb0'}" font-size="11" font-weight="${isPain ? '700' : '400'}" class="mono">${lb}</text>
                   </g>
                 `;
               }).join('')}
@@ -1371,99 +1597,160 @@
           <div data-jump="${r.jump}" class="subcard p-3 flex items-start justify-between gap-2 row-click">
             <div class="min-w-0">
               <div class="font-semibold">${r.title}</div>
-              <div class="c-sub mt-0.5 tabular">${r.date}</div>
+              <div class="c-sub mt-0.5 mono">${r.date}</div>
               <div class="c-dim mt-1">${r.desc}</div>
             </div>
-            <span class="pill-tag tabular shrink-0 ${r.cls}">${r.cd}</span>
+            <span class="pill-tag mono shrink-0 ${r.cls}">${r.cd}</span>
           </div>
         `).join('');
       }
 
       // ================================================================
-      // RENDER TAB 4: 行情中心 (LIVE QUOTE LIST + INTERACTIVE K-LINE CANVAS)
+      // RENDER TAB 4: FULL-SCREEN MARKET CENTER + RIGHT INTELLIGENCE RAIL
       // ================================================================
-      const clientKlineCache = new Map();
-      let marketListInFlight = null;
-      let leadersStaticCache = null;
-      const IS_STATIC_HOST = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+      function renderContextRail() {
+        const body = document.getElementById('ctx-body');
+        const badge = document.getElementById('ctx-badge');
+        if (!body || !ui.data) return;
+        const sym = ui.activeSymbol.toUpperCase();
+        badge.textContent = sym;
 
-      async function fetchWithRetry(url, retries = 1) {
-        let lastErr;
-        for (let i = 0; i <= retries; i++) {
-          const res = await fetch(url);
-          if (res.ok) return await res.json();
-          lastErr = new Error('HTTP ' + res.status);
-          if (i < retries) await new Promise(r => setTimeout(r, 400));
+        const blocks = [];
+        // 1. Crypto Futures & Options Intelligence
+        const oiRow = (ui.data.futures?.oiRows || []).find(r => r.sym === sym);
+        if (oiRow) {
+          blocks.push(`
+            <div class="subcard p-3 space-y-2 mono">
+              <div class="font-sans font-semibold text-white flex justify-between">
+                <span>合约资金结构</span>
+                <span class="pill-tag pill-gold-tag">${oiRow.regime}</span>
+              </div>
+              <div class="flex justify-between"><span class="c-dim font-sans">聚合持仓 OI</span><strong>${fmtUsd(oiRow.oiUsd)}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">24h OI 变化</span><strong class="${(oiRow.oiChg24 ?? 0) >= 0 ? 'c-red' : 'c-green'}">${oiRow.oiChg24 != null ? fmtPct(oiRow.oiChg24) : '--'}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">8h 资金费率</span><strong class="${(oiRow.funding ?? 0) >= 0 ? 'c-red' : 'c-green'}">${oiRow.funding != null ? (oiRow.funding >= 0 ? '+' : '') + oiRow.funding.toFixed(4) + '%' : '--'}</strong></div>
+            </div>
+          `);
         }
-        throw lastErr;
+
+        const sm = ui.data.futures?.smartMoney?.[sym];
+        if (sm && sm.topPosLong != null) {
+          blocks.push(`
+            <div class="subcard p-3 space-y-2 mono">
+              <div class="font-sans font-semibold text-white">大户 vs 散户多空比 (OKX)</div>
+              <div class="flex justify-between"><span class="c-dim font-sans">大户仓位多头</span><strong class="c-red">${sm.topPosLong}%</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">全市场散户多头</span><strong>${sm.retailLong}%</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">1H 主动买入比</span><strong class="${(sm.takerBuyPct ?? 50) >= 50 ? 'c-red' : 'c-green'}">${sm.takerBuyPct}%</strong></div>
+            </div>
+          `);
+        }
+
+        const opt = ui.data.options?.[sym]?.major;
+        if (opt) {
+          blocks.push(`
+            <div class="subcard p-3 space-y-2 mono">
+              <div class="font-sans font-semibold text-white flex justify-between">
+                <span>Deribit 期权痛点</span>
+                <span class="c-dim">${opt.exp}</span>
+              </div>
+              <div class="flex justify-between"><span class="c-dim font-sans">最大痛点 Max Pain</span><strong class="c-gold">${fmtPx(opt.maxPain)}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">上方 Call 阻力墙</span><strong class="c-red">${fmtPx(opt.callWall)}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">下方 Put 支撑墙</span><strong class="c-green">${fmtPx(opt.putWall)}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">PCR / 名义池</span><strong>${opt.pcr} · ${fmtUsd(opt.notionalUsd)}</strong></div>
+            </div>
+          `);
+        }
+
+        // 2. US Sector ETF Intelligence
+        const secIdx = (ui.data.macro?.sectors || []).findIndex(s => s.ticker === sym);
+        if (secIdx >= 0) {
+          const sec = ui.data.macro.sectors[secIdx];
+          blocks.push(`
+            <div class="subcard p-3 space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="font-semibold text-white">${sec.name} 板块定位</span>
+                <span class="pill-tag pill-gold-tag mono">第 ${secIdx + 1} / 12 名</span>
+              </div>
+              <div class="c-dim">点击龙头直接切换 K 线：</div>
+              <div class="flex flex-wrap gap-1.5 mono">
+                ${sec.leaders.map(l => `<button type="button" data-jump="${l}" class="px-2 py-1 rounded-md bg-[var(--bg-elevated)] border border-[var(--border-hair)] hover:border-[var(--gold)] text-white cursor-pointer">${l} ›</button>`).join('')}
+              </div>
+            </div>
+          `);
+        }
+
+        // 3. CFTC Futures Intelligence
+        const cftcRow = (ui.data.futures?.cftc?.rows || []).find(r => r.marketSymbol === sym);
+        if (cftcRow) {
+          blocks.push(`
+            <div class="subcard p-3 space-y-2 mono">
+              <div class="font-sans font-semibold text-white flex justify-between">
+                <span>CFTC 机构持仓周报</span>
+                <span class="c-dim">${ui.data.futures.cftc.asOf}</span>
+              </div>
+              <div class="flex justify-between"><span class="c-dim font-sans">资管净仓占比</span><strong class="${cftcRow.amNet >= 0 ? 'c-red' : 'c-green'}">${fmtPct(cftcRow.amNet, 1)}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">对冲基金净仓</span><strong class="${cftcRow.hfNet >= 0 ? 'c-red' : 'c-green'}">${fmtPct(cftcRow.hfNet, 1)}</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">机构周动向</span><span class="pill-tag font-sans pill-gold-tag">${cftcRow.tag}</span></div>
+            </div>
+          `);
+        }
+
+        // 4. Global Macro Context (always helpful fallback when viewing yields/gold/stocks)
+        const y = ui.data.macro?.yields;
+        const vix = ui.data.macro?.vix;
+        blocks.push(`
+          <div class="subcard p-3 space-y-2 mono">
+            <div class="font-sans font-semibold text-white">宏观流动性参考锚</div>
+            ${y ? `
+              <div class="flex justify-between"><span class="c-dim font-sans">美债 10Y / 2Y</span><strong>${y.y10.toFixed(2)}% / ${y.y2.toFixed(2)}%</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">10Y-2Y 利差</span><strong class="${y.spreadBp >= 0 ? 'c-red' : 'c-green'}">${y.spreadBp >= 0 ? '+' : ''}${y.spreadBp}bp</strong></div>
+              <div class="flex justify-between"><span class="c-dim font-sans">美元指数 DXY</span><strong>${y.dxy ?? '--'}</strong></div>
+            ` : ''}
+            ${vix ? `<div class="flex justify-between"><span class="c-dim font-sans">VIX / 期限比</span><strong>${vix.vix.price} · ${vix.ratio}</strong></div>` : ''}
+            ${ui.data.macro?.cnn ? `<div class="flex justify-between"><span class="c-dim font-sans">美股 / 加密情绪</span><strong>${ui.data.macro.cnn.score} / ${ui.data.macro.alt?.score ?? '--'}</strong></div>` : ''}
+          </div>
+        `);
+
+        body.innerHTML = blocks.join('');
       }
 
-      async function fetchLeadersSmart(symbols) {
-        if (!IS_STATIC_HOST) {
-          try {
-            return await fetchWithRetry(`/api/dashboard?action=quotes&symbols=${encodeURIComponent(symbols.join(','))}`, 0);
-          } catch { /* fallback to static */ }
+      function buildBaselineMarketListFromDashboard() {
+        if (!ui.data) return [];
+        const list = [];
+        for (const r of (ui.data.futures?.oiRows || [])) {
+          list.push({ symbol: r.sym, name: r.sym + ' 永续', category: 'crypto', unit: 'USD', price: r.price, chgPct: r.chg24 });
         }
-        if (!leadersStaticCache) {
-          leadersStaticCache = await fetchWithRetry('./data/leaders.json', 0);
+        if (ui.data.macro?.ratios?.ethBtc) {
+          list.push({ symbol: 'ETH-BTC', name: 'ETH / BTC 汇率', category: 'crypto', unit: 'BTC', price: ui.data.macro.ratios.ethBtc.value, chgPct: ui.data.macro.ratios.ethBtc.chgPct });
         }
-        const wanted = new Set(symbols.map(s => s.toUpperCase()));
-        return { quotes: (leadersStaticCache.quotes || []).filter(q => wanted.has(q.symbol.toUpperCase())) };
-      }
-
-      async function fetchDirectCryptoKline(symbol, interval) {
-        const up = symbol.toUpperCase();
-        const okxMap = { BTC: 'BTC-USDT-SWAP', ETH: 'ETH-USDT-SWAP', SOL: 'SOL-USDT-SWAP', XRP: 'XRP-USDT-SWAP', DOGE: 'DOGE-USDT-SWAP', 'ETH-BTC': 'ETH-BTC' };
-        if (okxMap[up]) {
-          const instId = okxMap[up];
-          const [cRes, tRes] = await Promise.all([
-            fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${interval}&limit=100`),
-            fetch(`https://www.okx.com/api/v5/market/ticker?instId=${encodeURIComponent(instId)}`)
-          ]);
-          if (!cRes.ok || !tRes.ok) throw new Error('OKX unavailable');
-          const cJson = await cRes.json(), tJson = await tRes.json();
-          const candles = (cJson.data || []).slice().reverse().map(r => ({
-            t: Number(r[0]), o: Number(r[1]), h: Number(r[2]), l: Number(r[3]), c: Number(r[4]), v: Number(r[7] || r[5] || 0)
-          }));
-          const tk = tJson.data?.[0];
-          const last = Number(tk?.last || candles.at(-1)?.c || 0);
-          const open24 = Number(tk?.open24h || candles[0]?.o || last);
-          const item = ui.marketList.find(x => x.symbol.toUpperCase() === up);
-          return {
-            symbol: up, name: item?.name || up, category: 'crypto', unit: up === 'ETH-BTC' ? 'BTC' : 'USD',
-            tv: item?.tv || up, interval, provider: 'OKX 浏览器直连实盘',
-            price: last, chgPct: open24 ? +(((last - open24) / open24) * 100).toFixed(2) : 0,
-            high24h: Number(tk?.high24h || last), low24h: Number(tk?.low24h || last),
-            vol24h: Number(tk?.volCcy24h || 0) * (up === 'ETH-BTC' ? 1 : last),
-            updatedAt: new Date().toISOString(), candles
-          };
+        for (const s of (ui.data.macro?.sectors || [])) {
+          list.push({ symbol: s.ticker, name: s.name + ' ETF', category: 'sectors', unit: 'USD', price: s.price, chgPct: s.chgPct });
         }
-        if (up === 'HYPE') {
-          const ivMap = { '15m': ['15m', 900000], '1H': ['1h', 3600000], '4H': ['4h', 14400000], '1D': ['1d', 86400000], '1W': ['1w', 604800000] };
-          const [hlIv, step] = ivMap[interval] || ivMap['1H'];
-          const endTime = Date.now(), startTime = endTime - step * 100;
-          const r = await fetch('https://api.hyperliquid.xyz/info', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: hlIv, startTime, endTime } })
-          });
-          if (!r.ok) throw new Error('HL unavailable');
-          const raw = await r.json();
-          const candles = raw.map(x => ({ t: Number(x.t), o: Number(x.o), h: Number(x.h), l: Number(x.l), c: Number(x.c), v: Number(x.v) * Number(x.c) }));
-          const last = candles.at(-1)?.c || 0, first = candles[Math.max(0, candles.length - 24)]?.o || last;
-          return {
-            symbol: 'HYPE', name: 'Hyperliquid 永续', category: 'crypto', unit: 'USD', tv: 'OKX:HYPEUSDT.P',
-            interval, provider: 'Hyperliquid 浏览器直连',
-            price: last, chgPct: first ? +(((last - first) / first) * 100).toFixed(2) : 0,
-            high24h: Math.max(...candles.slice(-24).map(c => c.h)), low24h: Math.min(...candles.slice(-24).map(c => c.l)),
-            vol24h: candles.slice(-24).reduce((s, c) => s + c.v, 0),
-            updatedAt: new Date().toISOString(), candles
-          };
+        const vix = ui.data.macro?.vix;
+        if (vix) {
+          list.push({ symbol: 'VIX', name: '标普波动率 VIX', category: 'macro', unit: 'pt', price: vix.vix.price, chgPct: vix.vix.chgPct });
+          list.push({ symbol: 'VIX9D', name: '9日超短波动率', category: 'macro', unit: 'pt', price: vix.vix9d.price, chgPct: vix.vix9d.chgPct });
+          list.push({ symbol: 'VIX3M', name: '3月远期波动率', category: 'macro', unit: 'pt', price: vix.vix3m.price, chgPct: vix.vix3m.chgPct });
         }
-        throw new Error('Not direct crypto');
+        const y = ui.data.macro?.yields;
+        if (y) {
+          list.push({ symbol: 'US2Y', name: '2Y 美债收益率', category: 'macro', unit: '%', price: y.y2, chgPct: y.y2Chg ?? 0 });
+          list.push({ symbol: 'US10Y', name: '10Y 美债收益率', category: 'macro', unit: '%', price: y.y10, chgPct: y.y10Chg ?? 0 });
+          list.push({ symbol: 'US30Y', name: '30Y 美债收益率', category: 'macro', unit: '%', price: y.y30, chgPct: y.y30Chg ?? 0 });
+          if (y.dxy != null) list.push({ symbol: 'DXY', name: '美元指数 DXY', category: 'macro', unit: 'pt', price: y.dxy, chgPct: y.dxyChg ?? 0 });
+          if (y.goldPrice != null) list.push({ symbol: 'GOLD', name: 'COMEX 黄金主力', category: 'macro', unit: 'USD', price: y.goldPrice, chgPct: y.goldChg ?? 0 });
+        }
+        for (const c of (ui.data.futures?.cftc?.rows || [])) {
+          list.push({ symbol: c.marketSymbol, name: c.name, category: 'macro', unit: 'pt', price: null, chgPct: null });
+        }
+        return list;
       }
 
       async function loadMarketListIfNeeded() {
-        if (ui.marketList.length) { renderMarketList(); return; }
+        if (ui.marketList.length >= 40) { renderMarketList(); return; }
+        if (!ui.marketList.length && ui.data) {
+          ui.marketList = buildBaselineMarketListFromDashboard();
+          renderMarketList();
+        }
         if (marketListInFlight) return marketListInFlight;
         const loadTask = async () => {
           if (!IS_STATIC_HOST) {
@@ -1472,10 +1759,7 @@
           return await fetchWithRetry('./data/market-list.json', 0);
         };
         marketListInFlight = loadTask()
-          .then(j => {
-            ui.marketList = j.items || [];
-            renderMarketList();
-          })
+          .then(j => { if (j.items?.length) { ui.marketList = j.items; renderMarketList(); } })
           .catch(() => {})
           .finally(() => { marketListInFlight = null; });
         return marketListInFlight;
@@ -1491,26 +1775,28 @@
         document.getElementById('market-quote-list').innerHTML = filtered.map(it => {
           const active = it.symbol.toUpperCase() === ui.activeSymbol.toUpperCase();
           return `
-            <div data-pick-sym="${it.symbol}" class="py-2.5 px-2.5 flex items-center justify-between gap-2 row-click rounded-lg ${active ? 'bg-[var(--gold-soft)]' : ''}">
+            <div data-pick-sym="${it.symbol}" class="py-2 px-2 flex items-center justify-between gap-2 row-click rounded-lg relative ${active ? 'bg-[var(--gold-soft)]' : ''}" style="${active ? 'box-shadow: inset 2px 0 0 var(--gold);' : ''}">
               <div class="min-w-0">
                 <div class="font-semibold ${active ? 'c-gold' : 'text-white'} truncate">${it.symbol}</div>
-                <div class="c-dim truncate">${it.name}</div>
+                <div class="c-dim font-sans text-[11px] truncate">${it.name}</div>
               </div>
               <div class="text-right shrink-0">
                 <div class="font-semibold">${fmtPx(it.price, it.unit)}</div>
-                <div class="${it.chgPct == null ? 'c-dim' : (it.chgPct >= 0 ? 'c-red' : 'c-green')}">${fmtPct(it.chgPct)}</div>
+                <div class="text-[11px] ${it.chgPct == null ? 'c-dim' : (it.chgPct >= 0 ? 'c-red' : 'c-green')}">${fmtPct(it.chgPct)}</div>
               </div>
             </div>
           `;
-        }).join('') || '<div class="py-6 text-center c-dim">未找到匹配标的，可直接按回车实时查询任意代码</div>';
+        }).join('') || '<div class="py-6 text-center c-dim font-sans">未找到匹配标的，按回车可直查任意代码</div>';
 
         document.querySelectorAll('[data-pick-sym]').forEach(el => {
           el.addEventListener('click', () => {
             const sym = el.dataset.pickSym;
             const item = ui.marketList.find(x => x.symbol === sym);
             ui.activeSymbol = sym;
+            ui.viewOffset = 0;
             ui.activeInterval = item?.category === 'crypto' ? '1H' : '1D';
             renderMarketList();
+            renderContextRail();
             loadKline(ui.activeSymbol, ui.activeInterval);
           });
         });
@@ -1529,14 +1815,10 @@
         try {
           let k = null;
           if (!IS_STATIC_HOST) {
-            try {
-              k = await fetchWithRetry(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`, 1);
-            } catch {}
+            try { k = await fetchWithRetry(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`, 1); } catch {}
           }
           if (!k) {
-            try {
-              k = await fetchDirectCryptoKline(symbol, interval);
-            } catch {}
+            try { k = await fetchDirectCryptoKline(symbol, interval); } catch {}
           }
           if (!k) {
             k = await fetchWithRetry(`./data/klines/${encodeURIComponent(symbol.toUpperCase())}.json`, 0);
@@ -1553,6 +1835,8 @@
       function applyKlinePayload(k) {
         ui.kline = k;
         ui.hoverIdx = -1;
+        ui.viewOffset = 0;
+        ui.viewCount = Math.min(85, k.candles.length);
         document.getElementById('mk-symbol').textContent = k.symbol;
         document.getElementById('mk-name').textContent = k.name;
         document.getElementById('mk-provider').textContent = k.provider;
@@ -1565,8 +1849,9 @@
         document.getElementById('mk-vol').textContent = k.vol24h ? (k.category === 'crypto' ? fmtUsd(k.vol24h) : (k.vol24h >= 1e6 ? (k.vol24h / 1e6).toFixed(2) + 'M' : k.vol24h.toLocaleString())) : '--';
         document.getElementById('mk-tv-link').href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(k.tv || k.symbol)}`;
         document.getElementById('mk-updated').textContent = `实盘更新 ${new Date(k.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })} · ${k.candles.length} 根 K 线`;
-        drawKlineCanvas();
+        renderContextRail();
         renderMarketList();
+        requestAnimationFrame(drawKlineCanvas);
       }
 
       function computeMA(candles, n) {
@@ -1578,6 +1863,19 @@
         });
       }
 
+      function computeBollinger(candles, n = 20, k = 2) {
+        return candles.map((_, i) => {
+          if (i < n - 1) return null;
+          let sum = 0;
+          for (let j = i - n + 1; j <= i; j++) sum += candles[j].c;
+          const mid = sum / n;
+          let sq = 0;
+          for (let j = i - n + 1; j <= i; j++) sq += (candles[j].c - mid) ** 2;
+          const std = Math.sqrt(sq / n);
+          return { mid, up: mid + k * std, dn: mid - k * std };
+        });
+      }
+
       function drawKlineCanvas() {
         const k = ui.kline;
         const canvas = document.getElementById('mk-canvas');
@@ -1585,106 +1883,189 @@
         if (!canvas || !wrap || !k || !k.candles?.length) return;
 
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const W = wrap.clientWidth || 600;
-        const H = wrap.clientHeight || 340;
+        const W = wrap.clientWidth || 640;
+        const H = wrap.clientHeight || 360;
+        if (W < 40 || H < 80) return;
+
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, W, H);
 
-        const candles = k.candles;
-        const padL = 8, padR = 64, padT = 14, padB = 22;
-        const volH = 56, gap = 10;
+        const all = k.candles;
+        const allMa7 = computeMA(all, 7);
+        const allMa25 = computeMA(all, 25);
+        const allBoll = ui.showBoll ? computeBollinger(all, 20, 2) : null;
+
+        const visN = Math.max(20, Math.min(all.length, ui.viewCount));
+        const maxOffset = Math.max(0, all.length - visN);
+        ui.viewOffset = Math.max(0, Math.min(maxOffset, ui.viewOffset));
+        const startIdx = all.length - visN - ui.viewOffset;
+        const endIdx = startIdx + visN;
+
+        const candles = all.slice(startIdx, endIdx);
+        const ma7 = allMa7.slice(startIdx, endIdx);
+        const ma25 = allMa25.slice(startIdx, endIdx);
+        const boll = allBoll ? allBoll.slice(startIdx, endIdx) : null;
+
+        const padL = 10, padR = 74, padT = 16, padB = 24;
+        const volH = Math.max(46, Math.min(82, Math.floor(H * 0.16)));
+        const gap = 12;
         const priceH = H - padT - padB - volH - gap;
         const plotW = W - padL - padR;
 
-        const hi = Math.max(...candles.map(c => c.h));
-        const lo = Math.min(...candles.map(c => c.l));
+        let hi = Math.max(...candles.map(c => c.h));
+        let lo = Math.min(...candles.map(c => c.l));
+        if (boll) {
+          boll.forEach(b => { if (b) { hi = Math.max(hi, b.up); lo = Math.min(lo, b.dn); } });
+        }
+        const padSpan = (hi - lo) * 0.04 || hi * 0.01;
+        hi += padSpan; lo -= padSpan;
         const span = Math.max(hi - lo, 1e-6);
         const maxVol = Math.max(...candles.map(c => c.v), 1);
 
         const yOf = p => padT + priceH - ((p - lo) / span) * priceH;
         const stepX = plotW / candles.length;
-        const barW = Math.max(2, Math.min(10, stepX * 0.68));
+        const barW = Math.max(2, Math.min(13, stepX * 0.68));
 
-        // Horizontal grid & price axis
-        ctx.strokeStyle = 'rgba(148, 160, 184, 0.1)';
-        ctx.fillStyle = '#647087';
-        ctx.font = '11px -apple-system, sans-serif';
+        // Subtle horizontal grid & right price scale
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.fillStyle = '#6c7a93';
+        ctx.font = '11px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        for (let i = 0; i <= 4; i++) {
-          const y = padT + (priceH / 4) * i;
-          const val = hi - (span / 4) * i;
+        const gridSteps = H >= 440 ? 5 : 4;
+        for (let i = 0; i <= gridSteps; i++) {
+          const y = padT + (priceH / gridSteps) * i;
+          const val = hi - (span / gridSteps) * i;
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
-          ctx.fillText(fmtPx(val, k.unit), padL + plotW + 6, y + 4);
+          ctx.fillText(fmtPx(val, k.unit), padL + plotW + 6, y + 3.5);
         }
 
-        // Candles + Volume
+        // Divider between price pane and volume pane
         const volTop = padT + priceH + gap;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        ctx.beginPath(); ctx.moveTo(padL, volTop - 4); ctx.lineTo(padL + plotW, volTop - 4); ctx.stroke();
+
+        // Optional Bollinger Band fill & lines
+        if (boll) {
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.07)';
+          ctx.beginPath();
+          let first = true;
+          boll.forEach((b, i) => {
+            if (!b) return;
+            const x = padL + i * stepX + stepX / 2;
+            if (first) { ctx.moveTo(x, yOf(b.up)); first = false; } else ctx.lineTo(x, yOf(b.up));
+          });
+          for (let i = boll.length - 1; i >= 0; i--) {
+            if (!boll[i]) continue;
+            ctx.lineTo(padL + i * stepX + stepX / 2, yOf(boll[i].dn));
+          }
+          ctx.closePath();
+          ctx.fill();
+
+          ['up', 'mid', 'dn'].forEach(key => {
+            ctx.strokeStyle = key === 'mid' ? 'rgba(148, 163, 184, 0.55)' : 'rgba(148, 163, 184, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            let s = false;
+            boll.forEach((b, i) => {
+              if (!b) return;
+              const x = padL + i * stepX + stepX / 2, y = yOf(b[key]);
+              if (!s) { ctx.moveTo(x, y); s = true; } else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          });
+        }
+
+        // Candlesticks + Volume
         candles.forEach((c, i) => {
           const cx = padL + i * stepX + stepX / 2;
           const up = c.c >= c.o;
-          const col = up ? '#f43f5e' : '#10b981';
+          const col = up ? '#f6465d' : '#0ecb81';
 
-          // Wick
           ctx.strokeStyle = col;
           ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(cx, yOf(c.h)); ctx.lineTo(cx, yOf(c.l)); ctx.stroke();
 
-          // Body
           const yO = yOf(c.o), yC = yOf(c.c);
-          const bodyTop = Math.min(yO, yC);
-          const bodyH = Math.max(1.5, Math.abs(yC - yO));
           ctx.fillStyle = col;
-          ctx.fillRect(cx - barW / 2, bodyTop, barW, bodyH);
+          ctx.fillRect(cx - barW / 2, Math.min(yO, yC), barW, Math.max(1.5, Math.abs(yC - yO)));
 
-          // Volume bar
           const vh = (c.v / maxVol) * volH;
-          ctx.fillStyle = up ? 'rgba(244, 63, 94, 0.35)' : 'rgba(16, 185, 129, 0.35)';
+          ctx.fillStyle = up ? 'rgba(246, 70, 93, 0.34)' : 'rgba(14, 203, 129, 0.34)';
           ctx.fillRect(cx - barW / 2, volTop + volH - vh, barW, vh);
         });
 
         // MA7 & MA25
-        const drawMA = (arr, color) => {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          let started = false;
-          arr.forEach((v, i) => {
-            if (v == null) return;
-            const x = padL + i * stepX + stepX / 2, y = yOf(v);
-            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
-          });
-          ctx.stroke();
-        };
-        drawMA(computeMA(candles, 7), '#eab308');
-        drawMA(computeMA(candles, 25), '#3b82f6');
+        if (ui.showMA) {
+          const drawLine = (arr, color) => {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            let started = false;
+            arr.forEach((v, i) => {
+              if (v == null) return;
+              const x = padL + i * stepX + stepX / 2, y = yOf(v);
+              if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+          };
+          drawLine(ma7, '#f0b90b');
+          drawLine(ma25, '#3b82f6');
+        }
 
-        // X-axis date ticks
-        ctx.fillStyle = '#647087';
+        // Live Last Price Dashed Line & Right-Axis Pill
+        const lastC = candles.at(-1);
+        if (lastC && ui.viewOffset === 0) {
+          const ly = yOf(lastC.c);
+          const up = lastC.c >= lastC.o;
+          const col = up ? '#f6465d' : '#0ecb81';
+          ctx.strokeStyle = col;
+          ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(padL, ly); ctx.lineTo(padL + plotW, ly); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = col;
+          ctx.fillRect(padL + plotW + 2, ly - 9, padR - 4, 18);
+          ctx.fillStyle = '#07090d';
+          ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(fmtPx(lastC.c, k.unit), padL + plotW + 6, ly + 3.5);
+        }
+
+        // X-axis time ticks
+        ctx.fillStyle = '#6c7a93';
+        ctx.font = '11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        const ticks = [0, Math.floor(candles.length / 2), candles.length - 1];
-        ticks.forEach(idx => {
-          if (!candles[idx]) return;
+        const tickN = Math.min(5, candles.length);
+        for (let t = 0; t < tickN; t++) {
+          const idx = Math.floor((t / Math.max(1, tickN - 1)) * (candles.length - 1));
           const d = new Date(candles[idx].t);
           const lb = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const x = Math.max(24, Math.min(padL + plotW - 24, padL + idx * stepX + stepX / 2));
-          ctx.fillText(lb, x, H - 5);
-        });
+          const x = Math.max(26, Math.min(padL + plotW - 26, padL + idx * stepX + stepX / 2));
+          ctx.fillText(lb, x, H - 6);
+        }
 
-        // Crosshair
+        // Crosshair + OHLC Readout
         const idx = ui.hoverIdx >= 0 && ui.hoverIdx < candles.length ? ui.hoverIdx : candles.length - 1;
         const c = candles[idx];
         if (ui.hoverIdx >= 0) {
           const cx = padL + idx * stepX + stepX / 2;
           const cy = yOf(c.c);
-          ctx.strokeStyle = 'rgba(234, 179, 8, 0.55)';
+          ctx.strokeStyle = 'rgba(240, 185, 11, 0.55)';
           ctx.setLineDash([3, 3]);
           ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, volTop + volH); ctx.stroke();
           ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + plotW, cy); ctx.stroke();
           ctx.setLineDash([]);
+
+          ctx.fillStyle = '#f0b90b';
+          ctx.fillRect(padL + plotW + 2, cy - 9, padR - 4, 18);
+          ctx.fillStyle = '#07090d';
+          ctx.font = 'bold 10.5px "JetBrains Mono", monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(fmtPx(c.c, k.unit), padL + plotW + 6, cy + 3.5);
         }
+
         const dt = new Date(c.t);
         const dtStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
         const barChg = c.o ? ((c.c - c.o) / c.o) * 100 : 0;
@@ -1698,44 +2079,42 @@
       }
 
       // ================================================================
-      // SPECIAL FOMC CURVE SHEET (With real jump buttons to ^TNX & GC=F!)
+      // SPECIAL FOMC CURVE SHEET
       // ================================================================
       function openFomcCurveSheet() {
-        const m = ui.data.macro;
-        const y = m.yields;
+        const m = ui.data.macro, y = m.yields;
         const curvePts = y ? [{ y: y.y2 }, { y: y.y10 }, { y: y.y30 }] : [];
         const meetings = m.fomcMeetings || [];
-
         const html = `
           <div class="subcard p-3.5">
             <div class="flex items-center justify-between mb-1">
               <span class="c-sub">美国国债收益率期限曲线 (%)</span>
-              <span class="font-bold text-sm c-gold tabular">${y ? y.y30.toFixed(3) + '%' : '--'}</span>
+              <span class="font-bold text-sm c-gold mono">${y ? y.y30.toFixed(3) + '%' : '--'}</span>
             </div>
-            ${y ? buildAreaChartSvg(curvePts, '#eab308', 120, ['2Y ' + y.y2.toFixed(2) + '%', '10Y ' + y.y10.toFixed(2) + '%', '30Y ' + y.y30.toFixed(2) + '%']) : ''}
+            ${y ? buildAreaChartSvg(curvePts, '#f0b90b', 120, ['2Y ' + y.y2.toFixed(2) + '%', '10Y ' + y.y10.toFixed(2) + '%', '30Y ' + y.y30.toFixed(2) + '%']) : ''}
           </div>
           <div class="c-sub font-medium pt-1">未来三次 FOMC 议息会议真金白银赔率阶梯</div>
           <div class="space-y-3">
             ${meetings.map(mt => `
               <div class="subcard p-3.5 space-y-2">
-                <div class="flex items-center justify-between"><span class="font-semibold text-sm">${mt.title}</span><span class="c-dim tabular">总池 ${fmtUsd(mt.totalVol)}</span></div>
+                <div class="flex items-center justify-between"><span class="font-semibold text-sm">${mt.title}</span><span class="c-dim mono">总池 ${fmtUsd(mt.totalVol)}</span></div>
                 ${mt.outcomes.map(o => {
                   const col = o.tone === 'green' ? 'var(--green)' : o.tone === 'red' ? 'var(--red)' : 'var(--gold)';
-                  return `<div class="grid grid-cols-12 items-center gap-2"><span class="col-span-3 truncate">${o.label}</span><div class="col-span-7 h-2 rounded-full bg-[#1e2533] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(1.5, o.pct)}%; background:${col};"></div></div><span class="col-span-2 text-right font-semibold tabular" style="color:${col};">${o.pct.toFixed(1)}%</span></div>`;
+                  return `<div class="grid grid-cols-12 items-center gap-2"><span class="col-span-3 truncate">${o.label}</span><div class="col-span-7 h-2 rounded-full bg-[#1c2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(1.5, o.pct)}%; background:${col};"></div></div><span class="col-span-2 text-right font-semibold mono" style="color:${col};">${o.pct.toFixed(1)}%</span></div>`;
                 }).join('')}
               </div>
             `).join('')}
           </div>
           <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button type="button" data-jump="US10Y" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看 10Y 美债收益率 K 线 ↗</button>
-            <button type="button" data-jump="GOLD" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看现货黄金 K 线 ↗</button>
+            <button type="button" data-jump="US10Y" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center cursor-pointer">查看 10Y 美债收益率 K 线 ↗</button>
+            <button type="button" data-jump="GOLD" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center cursor-pointer">查看现货黄金 K 线 ↗</button>
           </div>
         `;
         openSheet('美联储 FOMC 利率路径与美债收益率曲线', 'Polymarket 真金白银合约定价 · 美债 2Y/10Y/30Y 期限曲线', html);
       }
 
       // ================================================================
-      // LAYOUT, HASH ROUTING & DATA LOADING
+      // LAYOUT, PC FULL-SCREEN TOGGLE & HASH ROUTING
       // ================================================================
       function syncLayout(skipLoad = false) {
         document.querySelectorAll('[data-tab]').forEach(btn => {
@@ -1757,15 +2136,21 @@
           backBar.classList.add('hidden');
         }
 
+        const isPcMarketFull = ui.tab === 'market' && !ui.h5Mode && window.innerWidth >= 1024;
+        document.body.classList.toggle('market-fullscreen', isPcMarketFull);
+        document.body.classList.toggle('chart-zen', isPcMarketFull && ui.zenChart);
         document.body.classList.toggle('h5-mode', ui.h5Mode);
+
         document.getElementById('btn-pc').setAttribute('data-active', !ui.h5Mode ? 'true' : 'false');
         document.getElementById('btn-h5').setAttribute('data-active', ui.h5Mode ? 'true' : 'false');
+        document.getElementById('btn-zen-chart').textContent = ui.zenChart ? '恢复三栏视图' : '展开全屏图';
 
         if (ui.tab === 'market' && !skipLoad) {
+          renderContextRail();
           if (!ui.kline) loadKline(ui.activeSymbol, ui.activeInterval).finally(() => loadMarketListIfNeeded());
           else {
             loadMarketListIfNeeded();
-            setTimeout(drawKlineCanvas, 30);
+            requestAnimationFrame(drawKlineCanvas);
           }
         }
       }
@@ -1787,9 +2172,11 @@
         const totN = (ui.data.health || []).length || 8;
         document.getElementById('health-label').textContent = `${liveN}/${totN} 实时`;
         document.getElementById('health-dot').style.background = liveN === totN ? 'var(--green)' : 'var(--gold)';
+        renderHeaderTickerTape();
         renderMacro();
         renderFutures();
         renderOptions();
+        renderContextRail();
         syncLayout();
       }
 
@@ -1806,18 +2193,12 @@
             if (!IS_STATIC_HOST) {
               try {
                 const res = await fetch('/api/dashboard' + (force ? '?force=1' : ''));
-                if (res.ok) {
-                  ui.data = await res.json();
-                  loaded = true;
-                }
+                if (res.ok) { ui.data = await res.json(); loaded = true; }
               } catch {}
             }
             if (!loaded) {
               const res = await fetch('./data/dashboard.json' + (force ? '?t=' + Date.now() : ''));
-              if (res.ok) {
-                ui.data = await res.json();
-                loaded = true;
-              }
+              if (res.ok) { ui.data = await res.json(); loaded = true; }
             }
             if (loaded) renderAll();
           }
@@ -1827,7 +2208,7 @@
       }
 
       // ================================================================
-      // EVENTS
+      // EVENTS & CHART INTERACTIONS (ZOOM / PAN / CROSSHAIR / RESIZE)
       // ================================================================
       document.querySelectorAll('[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1845,22 +2226,24 @@
         syncLayout();
       });
 
-      document.getElementById('btn-pc').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); setTimeout(drawKlineCanvas, 40); });
-      document.getElementById('btn-h5').addEventListener('click', () => { ui.h5Mode = true; syncLayout(); setTimeout(drawKlineCanvas, 40); });
-      document.getElementById('btn-exit-h5').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); setTimeout(drawKlineCanvas, 40); });
+      document.getElementById('btn-pc').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); requestAnimationFrame(drawKlineCanvas); });
+      document.getElementById('btn-h5').addEventListener('click', () => { ui.h5Mode = true; ui.zenChart = false; syncLayout(); requestAnimationFrame(drawKlineCanvas); });
+      document.getElementById('btn-exit-h5').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); requestAnimationFrame(drawKlineCanvas); });
+      document.getElementById('btn-zen-chart').addEventListener('click', () => { ui.zenChart = !ui.zenChart; syncLayout(); requestAnimationFrame(drawKlineCanvas); });
+
       document.getElementById('btn-refresh').addEventListener('click', () => {
         loadData(true);
-        if (ui.tab === 'market') loadKline(ui.activeSymbol, ui.activeInterval);
+        if (ui.tab === 'market') loadKline(ui.activeSymbol, ui.activeInterval, true);
       });
       document.getElementById('sheet-close').addEventListener('click', closeSheet);
       document.getElementById('sheet-backdrop').addEventListener('click', e => { if (e.target.id === 'sheet-backdrop') closeSheet(); });
 
-      // Drill-down triggers
+      // Drill-down sheets
       document.getElementById('btn-fng-60d').addEventListener('click', () => {
         const m = ui.data.macro;
         openSheet('跨市场恐慌与贪婪 · 60日历史曲线', '美股 CNN vs 加密 Alternative.me 情绪周期对比', `
-          ${m.cnn ? `<div class="subcard p-3"><div class="flex justify-between mb-1"><span class="font-medium">美股情绪 (CNN)</span><span class="c-gold font-bold tabular">${m.cnn.score} · ${m.cnn.rating}</span></div>${buildAreaChartSvg(m.cnn.history60, '#f43f5e', 130, ['60日前', '30日前', '最新'])}</div>` : ''}
-          ${m.alt ? `<div class="subcard p-3"><div class="flex justify-between mb-1"><span class="font-medium">加密情绪 (Alt.me)</span><span class="c-green font-bold tabular">${m.alt.score} · ${m.alt.rating}</span></div>${buildAreaChartSvg(m.alt.history60, '#10b981', 130, ['60日前', '30日前', '最新'])}</div>` : ''}
+          ${m.cnn ? `<div class="subcard p-3"><div class="flex justify-between mb-1"><span class="font-medium">美股情绪 (CNN)</span><span class="c-gold font-bold mono">${m.cnn.score} · ${m.cnn.rating}</span></div>${buildAreaChartSvg(m.cnn.history60, '#f6465d', 130, ['60日前', '30日前', '最新'])}</div>` : ''}
+          ${m.alt ? `<div class="subcard p-3"><div class="flex justify-between mb-1"><span class="font-medium">加密情绪 (Alt.me)</span><span class="c-green font-bold mono">${m.alt.score} · ${m.alt.rating}</span></div>${buildAreaChartSvg(m.alt.history60, '#0ecb81', 130, ['60日前', '30日前', '最新'])}</div>` : ''}
         `);
       });
       document.getElementById('card-us-fng').addEventListener('click', () => document.getElementById('btn-fng-60d').click());
@@ -1870,11 +2253,11 @@
         const m = ui.data.macro;
         const pts = m.vix ? [{ y: m.vix.vix9d.price }, { y: m.vix.vix.price }, { y: m.vix.vix3m.price }] : [];
         openSheet('波动率期限结构 & 加密 DVOL', `VIX/VIX3M ${m.vix?.ratio ?? '--'} · SKEW ${m.vix?.skew?.price ?? '--'}`, `
-          ${pts.length ? `<div class="subcard p-3"><div class="c-sub mb-1">美股 VIX 期限曲线</div>${buildAreaChartSvg(pts, '#10b981', 125, ['VIX9D ' + m.vix.vix9d.price, 'VIX ' + m.vix.vix.price, 'VIX3M ' + m.vix.vix3m.price])}</div>` : ''}
-          <div class="subcard p-3"><div class="flex justify-between mb-1"><span class="c-sub">BTC DVOL (24h)</span><span class="c-gold font-bold">${m.dvol.btc}%</span></div>${buildAreaChartSvg(m.dvol.btcHistory, '#eab308', 115, ['24h前', '12h前', '最新'])}</div>
+          ${pts.length ? `<div class="subcard p-3"><div class="c-sub mb-1">美股 VIX 期限曲线</div>${buildAreaChartSvg(pts, '#0ecb81', 125, ['VIX9D ' + m.vix.vix9d.price, 'VIX ' + m.vix.vix.price, 'VIX3M ' + m.vix.vix3m.price])}</div>` : ''}
+          <div class="subcard p-3"><div class="flex justify-between mb-1"><span class="c-sub">BTC DVOL (24h)</span><span class="c-gold font-bold">${m.dvol.btc}%</span></div>${buildAreaChartSvg(m.dvol.btcHistory, '#f0b90b', 115, ['24h前', '12h前', '最新'])}</div>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-jump="VIX" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 VIX K 线 ›</button>
-            <button type="button" data-jump="BTC" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 BTC K 线 ›</button>
+            <button type="button" data-jump="VIX" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium cursor-pointer">查看 VIX K 线 ›</button>
+            <button type="button" data-jump="BTC" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium cursor-pointer">查看 BTC K 线 ›</button>
           </div>
         `);
       });
@@ -1891,12 +2274,12 @@
       document.getElementById('btn-stable-top8').addEventListener('click', () => {
         const top8 = ui.data.macro.stables?.top8 || [];
         openSheet('全球稳定币 Top 8 明细', '数据源：DeFiLlama 实时流通市值与 30d 净增发', `
-          <div class="space-y-2 tabular">
+          <div class="space-y-2 mono">
             ${top8.map((s, i) => `
               <div class="subcard px-3 py-2.5 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-5 h-5 rounded bg-[var(--gold-soft)] c-gold flex items-center justify-center font-semibold shrink-0">${i + 1}</span>
-                  <div class="min-w-0"><div class="font-semibold truncate">${s.symbol} <span class="c-dim font-normal">${s.share}%</span></div><div class="c-dim truncate">${s.name}</div></div>
+                  <div class="min-w-0"><div class="font-semibold truncate">${s.symbol} <span class="c-dim font-normal">${s.share}%</span></div><div class="c-dim font-sans truncate">${s.name}</div></div>
                 </div>
                 <div class="text-right shrink-0"><div class="font-semibold">${fmtUsd(s.mcap)}</div><div class="${s.chg30d >= 0 ? 'c-red' : 'c-green'}">30d ${fmtUsd(s.chg30d)}</div></div>
               </div>
@@ -1947,42 +2330,84 @@
           renderMarketList();
         });
       });
-      document.getElementById('market-search-input').addEventListener('input', e => {
-        ui.marketSearch = e.target.value;
-        renderMarketList();
-      });
+      document.getElementById('market-search-input').addEventListener('input', e => { ui.marketSearch = e.target.value; renderMarketList(); });
       document.getElementById('market-search-form').addEventListener('submit', e => {
         e.preventDefault();
         const raw = document.getElementById('market-search-input').value.trim();
         if (raw) {
           ui.activeSymbol = raw.toUpperCase();
+          ui.viewOffset = 0;
           loadKline(ui.activeSymbol, ui.activeInterval);
         }
       });
       document.querySelectorAll('#mk-iv-tabs button').forEach(b => {
-        b.addEventListener('click', () => {
-          ui.activeInterval = b.dataset.iv;
-          loadKline(ui.activeSymbol, ui.activeInterval);
-        });
+        b.addEventListener('click', () => { ui.activeInterval = b.dataset.iv; loadKline(ui.activeSymbol, ui.activeInterval); });
       });
 
-      // K-line crosshair interaction (Mouse + Touch)
+      // Technical indicator toggles
+      document.getElementById('ind-ma').addEventListener('click', e => {
+        ui.showMA = !ui.showMA;
+        e.currentTarget.setAttribute('data-active', ui.showMA ? 'true' : 'false');
+        drawKlineCanvas();
+      });
+      document.getElementById('ind-boll').addEventListener('click', e => {
+        ui.showBoll = !ui.showBoll;
+        e.currentTarget.setAttribute('data-active', ui.showBoll ? 'true' : 'false');
+        drawKlineCanvas();
+      });
+      document.getElementById('btn-reset-zoom').addEventListener('click', () => {
+        ui.viewCount = Math.min(85, ui.kline?.candles?.length || 85);
+        ui.viewOffset = 0;
+        drawKlineCanvas();
+      });
+
+      // Canvas Crosshair, Wheel Zoom & Click-Drag Pan
       const mkCanvas = document.getElementById('mk-canvas');
       function updateCrosshair(clientX) {
         if (!ui.kline?.candles?.length) return;
         const rect = mkCanvas.getBoundingClientRect();
-        const relX = clientX - rect.left - 8;
-        const plotW = Math.max(1, rect.width - 72);
-        const idx = Math.floor((relX / plotW) * ui.kline.candles.length);
-        ui.hoverIdx = Math.max(0, Math.min(ui.kline.candles.length - 1, idx));
+        const visN = Math.max(20, Math.min(ui.kline.candles.length, ui.viewCount));
+        const relX = clientX - rect.left - 10;
+        const plotW = Math.max(1, rect.width - 84);
+        const idx = Math.floor((relX / plotW) * visN);
+        ui.hoverIdx = Math.max(0, Math.min(visN - 1, idx));
         drawKlineCanvas();
       }
-      mkCanvas.addEventListener('mousemove', e => updateCrosshair(e.clientX));
+      mkCanvas.addEventListener('mousedown', e => {
+        ui.dragging = true;
+        ui.dragStartX = e.clientX;
+        ui.dragStartOffset = ui.viewOffset;
+      });
+      window.addEventListener('mouseup', () => { ui.dragging = false; });
+      mkCanvas.addEventListener('mousemove', e => {
+        if (ui.dragging && ui.kline?.candles?.length) {
+          const rect = mkCanvas.getBoundingClientRect();
+          const visN = Math.max(20, Math.min(ui.kline.candles.length, ui.viewCount));
+          const pxPerBar = Math.max(2, (rect.width - 84) / visN);
+          const deltaBars = Math.round((e.clientX - ui.dragStartX) / pxPerBar);
+          ui.viewOffset = Math.max(0, Math.min(ui.kline.candles.length - visN, ui.dragStartOffset + deltaBars));
+          drawKlineCanvas();
+        } else {
+          updateCrosshair(e.clientX);
+        }
+      });
       mkCanvas.addEventListener('mouseleave', () => { ui.hoverIdx = -1; drawKlineCanvas(); });
+      mkCanvas.addEventListener('wheel', e => {
+        if (!ui.kline?.candles?.length) return;
+        e.preventDefault();
+        const step = e.deltaY > 0 ? 8 : -8;
+        ui.viewCount = Math.max(20, Math.min(ui.kline.candles.length, ui.viewCount + step));
+        drawKlineCanvas();
+      }, { passive: false });
       mkCanvas.addEventListener('touchmove', e => { if (e.touches[0]) updateCrosshair(e.touches[0].clientX); }, { passive: true });
 
+      // Auto-resize HiDPI K-line canvas cleanly whenever full-screen viewport resizes
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => { if (ui.tab === 'market') drawKlineCanvas(); }).observe(document.getElementById('mk-chart-wrap'));
+      }
+
       window.addEventListener('hashchange', applyHashRoute);
-      window.addEventListener('resize', () => { if (ui.tab === 'market') drawKlineCanvas(); });
+      window.addEventListener('resize', () => { syncLayout(true); if (ui.tab === 'market') drawKlineCanvas(); });
 
       loadData(false).then(applyHashRoute);
     })();
