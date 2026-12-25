@@ -1,0 +1,12 @@
+{
+  "name": "quant-terminal",
+  "version": "2.0.0",
+  "description": "Zero-Token Structured Cross-Market Quantitative Terminal (Web + H5)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
