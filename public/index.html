@@ -1163,8 +1163,7 @@
               <div id="sector-leaders-box" class="space-y-2 tabular"><div class="py-4 text-center c-sub">正在实时拉取成分股报价...</div></div>`
             );
             try {
-              const r = await fetch(`/api/dashboard?action=quotes&symbols=${encodeURIComponent(s.leaders.join(','))}`);
-              const j = await r.json();
+              const j = await fetchLeadersSmart(s.leaders);
               const box = document.getElementById('sector-leaders-box');
               if (box && j.quotes?.length) {
                 box.innerHTML = j.quotes.map((q, i) => `
@@ -1385,6 +1384,8 @@
       // ================================================================
       const clientKlineCache = new Map();
       let marketListInFlight = null;
+      let leadersStaticCache = null;
+      const IS_STATIC_HOST = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
 
       async function fetchWithRetry(url, retries = 1) {
         let lastErr;
@@ -1392,15 +1393,85 @@
           const res = await fetch(url);
           if (res.ok) return await res.json();
           lastErr = new Error('HTTP ' + res.status);
-          if (i < retries) await new Promise(r => setTimeout(r, 450));
+          if (i < retries) await new Promise(r => setTimeout(r, 400));
         }
         throw lastErr;
+      }
+
+      async function fetchLeadersSmart(symbols) {
+        if (!IS_STATIC_HOST) {
+          try {
+            return await fetchWithRetry(`/api/dashboard?action=quotes&symbols=${encodeURIComponent(symbols.join(','))}`, 0);
+          } catch { /* fallback to static */ }
+        }
+        if (!leadersStaticCache) {
+          leadersStaticCache = await fetchWithRetry('./data/leaders.json', 0);
+        }
+        const wanted = new Set(symbols.map(s => s.toUpperCase()));
+        return { quotes: (leadersStaticCache.quotes || []).filter(q => wanted.has(q.symbol.toUpperCase())) };
+      }
+
+      async function fetchDirectCryptoKline(symbol, interval) {
+        const up = symbol.toUpperCase();
+        const okxMap = { BTC: 'BTC-USDT-SWAP', ETH: 'ETH-USDT-SWAP', SOL: 'SOL-USDT-SWAP', XRP: 'XRP-USDT-SWAP', DOGE: 'DOGE-USDT-SWAP', 'ETH-BTC': 'ETH-BTC' };
+        if (okxMap[up]) {
+          const instId = okxMap[up];
+          const [cRes, tRes] = await Promise.all([
+            fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${interval}&limit=100`),
+            fetch(`https://www.okx.com/api/v5/market/ticker?instId=${encodeURIComponent(instId)}`)
+          ]);
+          if (!cRes.ok || !tRes.ok) throw new Error('OKX unavailable');
+          const cJson = await cRes.json(), tJson = await tRes.json();
+          const candles = (cJson.data || []).slice().reverse().map(r => ({
+            t: Number(r[0]), o: Number(r[1]), h: Number(r[2]), l: Number(r[3]), c: Number(r[4]), v: Number(r[7] || r[5] || 0)
+          }));
+          const tk = tJson.data?.[0];
+          const last = Number(tk?.last || candles.at(-1)?.c || 0);
+          const open24 = Number(tk?.open24h || candles[0]?.o || last);
+          const item = ui.marketList.find(x => x.symbol.toUpperCase() === up);
+          return {
+            symbol: up, name: item?.name || up, category: 'crypto', unit: up === 'ETH-BTC' ? 'BTC' : 'USD',
+            tv: item?.tv || up, interval, provider: 'OKX 浏览器直连实盘',
+            price: last, chgPct: open24 ? +(((last - open24) / open24) * 100).toFixed(2) : 0,
+            high24h: Number(tk?.high24h || last), low24h: Number(tk?.low24h || last),
+            vol24h: Number(tk?.volCcy24h || 0) * (up === 'ETH-BTC' ? 1 : last),
+            updatedAt: new Date().toISOString(), candles
+          };
+        }
+        if (up === 'HYPE') {
+          const ivMap = { '15m': ['15m', 900000], '1H': ['1h', 3600000], '4H': ['4h', 14400000], '1D': ['1d', 86400000], '1W': ['1w', 604800000] };
+          const [hlIv, step] = ivMap[interval] || ivMap['1H'];
+          const endTime = Date.now(), startTime = endTime - step * 100;
+          const r = await fetch('https://api.hyperliquid.xyz/info', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: hlIv, startTime, endTime } })
+          });
+          if (!r.ok) throw new Error('HL unavailable');
+          const raw = await r.json();
+          const candles = raw.map(x => ({ t: Number(x.t), o: Number(x.o), h: Number(x.h), l: Number(x.l), c: Number(x.c), v: Number(x.v) * Number(x.c) }));
+          const last = candles.at(-1)?.c || 0, first = candles[Math.max(0, candles.length - 24)]?.o || last;
+          return {
+            symbol: 'HYPE', name: 'Hyperliquid 永续', category: 'crypto', unit: 'USD', tv: 'OKX:HYPEUSDT.P',
+            interval, provider: 'Hyperliquid 浏览器直连',
+            price: last, chgPct: first ? +(((last - first) / first) * 100).toFixed(2) : 0,
+            high24h: Math.max(...candles.slice(-24).map(c => c.h)), low24h: Math.min(...candles.slice(-24).map(c => c.l)),
+            vol24h: candles.slice(-24).reduce((s, c) => s + c.v, 0),
+            updatedAt: new Date().toISOString(), candles
+          };
+        }
+        throw new Error('Not direct crypto');
       }
 
       async function loadMarketListIfNeeded() {
         if (ui.marketList.length) { renderMarketList(); return; }
         if (marketListInFlight) return marketListInFlight;
-        marketListInFlight = fetchWithRetry('/api/dashboard?action=list', 1)
+        const loadTask = async () => {
+          if (!IS_STATIC_HOST) {
+            try { return await fetchWithRetry('/api/dashboard?action=list', 1); } catch {}
+          }
+          return await fetchWithRetry('./data/market-list.json', 0);
+        };
+        marketListInFlight = loadTask()
           .then(j => {
             ui.marketList = j.items || [];
             renderMarketList();
@@ -1456,7 +1527,20 @@
         }
         loader.classList.remove('hidden');
         try {
-          const k = await fetchWithRetry(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`, 1);
+          let k = null;
+          if (!IS_STATIC_HOST) {
+            try {
+              k = await fetchWithRetry(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`, 1);
+            } catch {}
+          }
+          if (!k) {
+            try {
+              k = await fetchDirectCryptoKline(symbol, interval);
+            } catch {}
+          }
+          if (!k) {
+            k = await fetchWithRetry(`./data/klines/${encodeURIComponent(symbol.toUpperCase())}.json`, 0);
+          }
           clientKlineCache.set(ck, { ts: Date.now(), data: k });
           applyKlinePayload(k);
         } catch (err) {
@@ -1718,11 +1802,24 @@
             renderAll();
           }
           if (location.protocol.startsWith('http')) {
-            const res = await fetch('/api/dashboard' + (force ? '?force=1' : ''));
-            if (res.ok) {
-              ui.data = await res.json();
-              renderAll();
+            let loaded = false;
+            if (!IS_STATIC_HOST) {
+              try {
+                const res = await fetch('/api/dashboard' + (force ? '?force=1' : ''));
+                if (res.ok) {
+                  ui.data = await res.json();
+                  loaded = true;
+                }
+              } catch {}
             }
+            if (!loaded) {
+              const res = await fetch('./data/dashboard.json' + (force ? '?t=' + Date.now() : ''));
+              if (res.ok) {
+                ui.data = await res.json();
+                loaded = true;
+              }
+            }
+            if (loaded) renderAll();
           }
         } finally {
           svg.classList.remove('spin');

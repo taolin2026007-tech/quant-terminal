@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>跨市场宏观 & 量化看盘终端 · 全景风向 / 合约大户 / 期权交割 / 行情中心</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311151d'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23eab308' font-family='sans-serif' font-size='15' font-weight='700'%3EQ2%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="零 AI 主观加工、免 API Key 的纯结构化跨市场量化终端：实时直连 CNN、CFTC、Deribit、OKX、Hyperliquid、DeFiLlama、Polymarket 与 Yahoo Finance，内置完整行情中心 K 线联动跳转。" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #090b0f;
+      --bg-card: #11151d;
+      --bg-sub: #171c26;
+      --bg-sheet: #12161f;
+      --border-hair: #222938;
+      --border-soft: #1b212e;
+      --text-main: #f3f5f9;
+      --text-sub: #94a0b8;
+      --text-dim: #647087;
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --gold-border: rgba(234, 179, 8, 0.35);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --blue: #3b82f6;
+      --gray-bar: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .c-red { color: var(--red); }
+    .c-green { color: var(--green); }
+    .c-gold { color: var(--gold); }
+    .c-sub { color: var(--text-sub); }
+    .c-dim { color: var(--text-dim); }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-hair);
+      border-radius: 14px;
+    }
+    .subcard {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+    }
+
+    .pill-gold {
+      color: var(--gold);
+      background-color: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 140ms ease;
+      cursor: pointer;
+    }
+    .pill-gold:hover { background-color: rgba(234, 179, 8, 0.24); }
+
+    .pill-tag {
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-gold-tag { background: var(--gold-soft); color: var(--gold); }
+    .pill-gray { background: rgba(148, 160, 184, 0.14); color: var(--text-sub); }
+
+    .top-tab {
+      position: relative;
+      padding: 11px 2px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-sub);
+      white-space: nowrap;
+      transition: color 140ms ease;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .top-tab { font-size: 14px; padding: 11px 4px; }
+    }
+    .top-tab[data-active="true"] {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .top-tab[data-active="true"]::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2.5px;
+      border-radius: 2px;
+      background-color: var(--gold);
+    }
+
+    .seg-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-sub);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 140ms ease;
+      cursor: pointer;
+    }
+    .seg-btn[data-active="true"] {
+      color: var(--gold);
+      background-color: var(--gold-soft);
+      border-color: var(--gold-border);
+    }
+
+    .sentiment-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #eab308 50%, #f43f5e 100%);
+      position: relative;
+    }
+    .sentiment-dot {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background-color: #ffffff;
+      border: 2px solid #090b0f;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .row-click {
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+    .row-click:hover {
+      background-color: rgba(255, 255, 255, 0.045);
+    }
+
+    .jump-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--gold);
+      opacity: 0.88;
+      transition: opacity 120ms ease;
+    }
+    .row-click:hover .jump-chip { opacity: 1; }
+
+    /* H5 Mobile Preview Shell on Desktop */
+    body.h5-mode #h5-exit-bar { display: flex !important; }
+    body.h5-mode #shell {
+      max-width: 412px;
+      margin: 10px auto 32px;
+      border: 1px solid var(--border-hair);
+      border-radius: 26px;
+      overflow: clip;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    body.h5-mode .pc-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    body.h5-mode .pc-grid > * { grid-column: 1 / -1 !important; width: 100% !important; min-width: 0 !important; }
+    body.h5-mode nav[aria-label="主导航"] { gap: 12px !important; }
+    body.h5-mode .top-tab { font-size: 13px !important; padding: 11px 2px !important; }
+    body.h5-mode .h5-kpi-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    body.h5-mode .h5-stack { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
+    body.h5-mode .pc-only { display: none !important; }
+    body.h5-mode .h5-nav-bottom { display: flex !important; position: sticky !important; bottom: 0; }
+    body.h5-mode #market-layout { flex-direction: column-reverse !important; }
+    body.h5-mode #market-sidebar { width: 100% !important; max-height: 360px !important; }
+
+    #sheet-backdrop {
+      background: rgba(5, 7, 11, 0.74);
+      backdrop-filter: blur(6px);
+    }
+    #sheet-panel {
+      background-color: var(--bg-sheet);
+      border-top: 1px solid var(--border-hair);
+    }
+    @media (min-width: 1024px) {
+      body:not(.h5-mode) #sheet-backdrop {
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+      body:not(.h5-mode) #sheet-panel {
+        max-width: 470px;
+        height: 100%;
+        border-radius: 0;
+        border-top: none;
+        border-left: 1px solid var(--border-hair);
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .data-table th {
+      font-weight: 500;
+      color: var(--text-sub);
+      border-bottom: 1px solid var(--border-hair);
+      padding: 8px 10px;
+      white-space: nowrap;
+      text-align: left;
+    }
+    .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      white-space: nowrap;
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spin { animation: spin 0.8s linear infinite; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- Floating Exit Bar shown only when desktop H5 Preview Mode is active -->
+  <div id="h5-exit-bar" class="hidden max-w-[412px] mx-auto mt-3 px-2 items-center justify-between text-xs">
+    <span class="c-sub">H5 手机模拟视图 (412px)</span>
+    <button id="btn-exit-h5" type="button" class="pill-gold">切回 PC 宽屏</button>
+  </div>
+
+  <div id="shell" class="w-full max-w-[1440px] mx-auto min-h-screen flex flex-col">
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 border-b border-[var(--border-hair)] px-3 sm:px-6" style="background: rgba(9, 11, 15, 0.94); backdrop-filter: blur(10px);">
+      <div class="flex items-center justify-between gap-2">
+        <nav class="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar min-w-0" aria-label="主导航">
+          <button type="button" data-tab="macro" data-active="true" class="top-tab">全景风向</button>
+          <button type="button" data-tab="futures" data-active="false" class="top-tab">合约大户</button>
+          <button type="button" data-tab="options" data-active="false" class="top-tab">期权交割</button>
+          <button type="button" data-tab="market" data-active="false" class="top-tab">行情中心</button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 shrink-0 py-2">
+          <div class="hidden md:flex pc-only items-center rounded-lg border border-[var(--border-hair)] p-0.5 bg-[var(--bg-card)]">
+            <button id="btn-pc" type="button" class="seg-btn" data-active="true">PC 宽屏</button>
+            <button id="btn-h5" type="button" class="seg-btn" data-active="false">H5 手机</button>
+          </div>
+
+          <button id="btn-health" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs c-sub hover:text-white flex items-center gap-1.5" title="查看数据源实时健康度">
+            <span id="health-dot" class="w-2 h-2 rounded-full inline-block" style="background: var(--green);"></span>
+            <span id="health-label" class="hidden sm:inline pc-only tabular">连接中</span>
+          </button>
+
+          <button id="btn-refresh" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs text-white hover:opacity-90 flex items-center gap-1" title="刷新全站实盘行情">
+            <svg id="refresh-svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span class="hidden sm:inline pc-only">刷新</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 px-3 sm:px-6 pt-4 pb-20 md:pb-6 space-y-5">
+
+      <!-- =============================================================== -->
+      <!-- VIEW 1: 全景风向                                                 -->
+      <!-- =============================================================== -->
+      <section id="sec-macro" class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 pc-grid">
+
+        <!-- 1. 跨市场恐慌与贪婪 -->
+        <article class="card p-4 lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold tracking-tight">跨市场恐慌与贪婪</h2>
+            <button type="button" id="btn-fng-60d" class="pill-gold">60日曲线 &gt;</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-3.5">
+            <div id="card-us-fng" class="subcard p-3 row-click">
+              <div class="flex items-center justify-between text-xs c-sub mb-1">
+                <span>美股情绪指数</span>
+                <span class="c-dim">US &gt;</span>
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="us-score" class="text-2xl font-bold tabular">--</span>
+                <span id="us-rating" class="pill-tag pill-gray">--</span>
+              </div>
+              <div class="sentiment-track mb-2.5">
+                <div id="us-dot" class="sentiment-dot" style="left: 50%;"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs c-sub tabular">
+                <span id="us-prev">昨收 --</span>
+                <span id="us-week">上周 --</span>
+              </div>
+            </div>
+
+            <div id="card-crypto-fng" class="subcard p-3 row-click">
+              <div class="flex items-center justify-between text-xs c-sub mb-1">
+                <span>加密情绪指数</span>
+                <span class="c-dim">CRYPTO &gt;</span>
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <span id="crypto-score" class="text-2xl font-bold tabular">--</span>
+                <span id="crypto-rating" class="pill-tag pill-green">--</span>
+              </div>
+              <div class="sentiment-track mb-2.5">
+                <div id="crypto-dot" class="sentiment-dot" style="left: 15%;"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs c-sub tabular">
+                <span id="crypto-prev">昨日 --</span>
+                <span id="crypto-week">上周 --</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-xs c-dim mb-2">CNN 美股情绪 7 维拆解（点击查看 60 日历史趋势）</div>
+          <div id="cnn-factors-list" class="space-y-1.5 text-xs"></div>
+        </article>
+
+        <!-- 2. 波动率期限结构 + 3. 跨资产宏观黄金比值 -->
+        <div class="lg:col-span-6 flex flex-col gap-3.5 min-w-0">
+
+          <!-- 波动率期限结构 (每个标的点击直达行情中心 K 线) -->
+          <article class="card p-4 min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h2 class="text-sm font-semibold tracking-tight">波动率期限结构</h2>
+              <div class="flex items-center gap-1.5">
+                <span id="vix-status-pill" class="pill-tag pill-green tabular">--</span>
+                <button type="button" id="btn-vol-curve" class="pill-gold">曲线 &gt;</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-2.5 tabular">
+              <div data-jump="VIX9D" class="subcard p-2.5 row-click" title="点击跳转 VIX9D 行情 K 线">
+                <div class="flex items-center justify-between text-xs c-dim mb-1">
+                  <span class="font-medium c-sub">VIX9D</span>
+                  <span class="c-gold">K线›</span>
+                </div>
+                <div id="vix9d-val" class="text-lg font-bold">--</div>
+                <div id="vix9d-chg" class="text-xs mt-0.5">--</div>
+              </div>
+              <div data-jump="VIX" class="subcard p-2.5 row-click" title="点击跳转 VIX 行情 K 线">
+                <div class="flex items-center justify-between text-xs c-dim mb-1">
+                  <span class="font-medium c-sub">VIX</span>
+                  <span class="c-gold">K线›</span>
+                </div>
+                <div id="vix-val" class="text-lg font-bold">--</div>
+                <div id="vix-chg" class="text-xs mt-0.5">--</div>
+              </div>
+              <div data-jump="VIX3M" class="subcard p-2.5 row-click" title="点击跳转 VIX3M 行情 K 线">
+                <div class="flex items-center justify-between text-xs c-dim mb-1">
+                  <span class="font-medium c-sub">VIX3M</span>
+                  <span class="c-gold">K线›</span>
+                </div>
+                <div id="vix3m-val" class="text-lg font-bold">--</div>
+                <div id="vix3m-chg" class="text-xs mt-0.5">--</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs tabular">
+              <div data-jump="BTC" class="subcard px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 h5-stack row-click" title="点击跳转 BTC 行情中心">
+                <span class="c-sub whitespace-nowrap">BTC 隐波 DVOL</span>
+                <div class="flex items-center gap-1.5 whitespace-nowrap">
+                  <span id="btc-dvol-val" class="text-sm font-bold c-gold">--</span>
+                  <span id="btc-dvol-chg" class="c-dim">-- ›</span>
+                </div>
+              </div>
+              <div data-jump="ETH" class="subcard px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 h5-stack row-click" title="点击跳转 ETH 行情中心">
+                <span class="c-sub whitespace-nowrap">ETH 隐波 DVOL</span>
+                <div class="flex items-center gap-1.5 whitespace-nowrap">
+                  <span id="eth-dvol-val" class="text-sm font-bold c-gold">--</span>
+                  <span id="eth-dvol-chg" class="c-dim">-- ›</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 跨资产宏观黄金比值 (点击卡片直接跳转核心标的行情中心) -->
+          <article class="card p-4 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-semibold tracking-tight">跨资产宏观黄金比值</h2>
+                <p class="text-xs c-dim mt-0.5">点击任意比值卡片直达对应标的行情 K 线</p>
+              </div>
+              <button type="button" id="btn-ratio-guide" class="pill-gold">区间释义 &gt;</button>
+            </div>
+            <div id="ratios-grid" class="grid grid-cols-2 gap-2.5 tabular"></div>
+          </article>
+        </div>
+
+        <!-- 4. 稳定币印钞机与市值统治力 -->
+        <article class="card p-4 lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold tracking-tight">稳定币印钞机与市值统治力</h2>
+            <button type="button" id="btn-stable-top8" class="pill-gold">Top8明细 &gt;</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 mb-3.5 tabular">
+            <div class="subcard p-3">
+              <div class="text-xs c-dim mb-1">全球稳定币总盘</div>
+              <div id="stable-total" class="text-lg font-bold">--</div>
+              <div id="stable-7d" class="text-xs mt-1">--</div>
+            </div>
+            <div class="subcard p-3">
+              <div class="text-xs c-dim mb-1">30日净增发/销毁</div>
+              <div id="stable-30d" class="text-lg font-bold">--</div>
+              <div id="stable-regime" class="text-xs c-sub mt-1">--</div>
+            </div>
+          </div>
+          <div id="stable-bar" class="w-full h-2.5 rounded-full overflow-hidden flex gap-0.5 mb-2.5"></div>
+          <div id="stable-legend" class="flex flex-wrap items-center justify-between gap-2 text-xs tabular c-sub"></div>
+        </article>
+
+        <!-- 5. 美联储利率定价与宏观锚 -->
+        <article class="card p-4 lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold tracking-tight">美联储利率定价与宏观锚</h2>
+            <button type="button" id="btn-fomc-modal" class="pill-gold">曲线对比 &gt;</button>
+          </div>
+          <div id="fomc-tabs" class="flex items-center gap-1.5 mb-3 overflow-x-auto no-scrollbar"></div>
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span id="fomc-active-title" class="font-medium">--</span>
+            <span id="fomc-active-vol" class="c-dim tabular">24h成交 --</span>
+          </div>
+          <div id="fomc-outcomes" class="space-y-2 text-xs mb-4"></div>
+          <div class="flex items-center justify-between text-xs c-dim mb-2">
+            <span>美债收益率曲线 & 美元指数锚</span>
+            <span>点卡片跳转行情 K 线</span>
+          </div>
+          <div id="yield-anchors" class="grid grid-cols-4 gap-2 text-xs tabular"></div>
+        </article>
+
+        <!-- 6. 全球宏观与加密真金预测 -->
+        <article class="card p-4 lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold tracking-tight">全球宏观与加密真金预测</h2>
+            <span class="text-xs c-dim">Polymarket 实盘赔率 · 点行下钻</span>
+          </div>
+          <div id="poly-list" class="space-y-2.5"></div>
+        </article>
+
+        <!-- 7. 美股行业资金轮动 -->
+        <article class="card p-4 lg:col-span-6 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-semibold tracking-tight">美股行业资金轮动</h2>
+            <span class="text-xs c-dim">点板块下钻实时龙头 / 直达 K 线 &gt;</span>
+          </div>
+          <div id="sector-list" class="space-y-1.5 text-xs"></div>
+        </article>
+
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 2: 合约大户 (全部标的点击直达行情中心)                         -->
+      <!-- =============================================================== -->
+      <section id="sec-futures" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3.5 pc-grid">
+
+        <!-- 合约持仓量 OI 异动 & 费率基差矩阵 -->
+        <article class="card p-4 lg:col-span-7 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">合约持仓量 (OI) 异动 & 费率基差</h2>
+              <p class="text-xs c-dim mt-0.5">Hyperliquid + OKX 实盘聚合 · 点击任意标的跳转行情中心 K 线</p>
+            </div>
+            <div id="futures-ex-pills" class="flex items-center gap-1.5 text-xs"></div>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <table class="data-table w-full text-xs tabular">
+              <thead>
+                <tr>
+                  <th>标的</th>
+                  <th class="text-right">现价 / 24h</th>
+                  <th class="text-right">聚合 OI</th>
+                  <th class="text-right">24h OI 变化</th>
+                  <th class="text-right">8h 资金费率</th>
+                  <th>量价结构</th>
+                  <th class="text-right">行情</th>
+                </tr>
+              </thead>
+              <tbody id="oi-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 实时爆仓雷达 -->
+        <article class="card p-4 lg:col-span-5 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">实时爆仓雷达</h2>
+              <p class="text-xs c-dim mt-0.5">OKX 实盘强平样本流 · 点行跳转该标的行情</p>
+            </div>
+            <span id="liq-badge" class="pill-tag pill-green">--</span>
+          </div>
+          <div class="subcard p-3 mb-3 tabular">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="c-green font-medium">多单爆仓 <strong id="liq-long-v">--</strong></span>
+              <span class="c-red font-medium">空单爆仓 <strong id="liq-short-v">--</strong></span>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-[#1f2636]">
+              <div id="liq-long-bar" style="width: 50%; background: var(--green);"></div>
+              <div id="liq-short-bar" style="width: 50%; background: var(--red);"></div>
+            </div>
+          </div>
+          <div id="liq-list" class="divide-y divide-[var(--border-soft)] text-xs tabular"></div>
+        </article>
+
+        <!-- 大户 vs 散户多空拔河 (100% 真实 OKX 顶级交易员持仓/账户/散户/Taker) -->
+        <article class="card p-4 lg:col-span-5 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">大户底牌 vs 散户多空拔河</h2>
+              <p class="text-xs c-dim mt-0.5">OKX 实盘顶级交易员仓位 / 账户 / 散户 / 主动买卖比</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div id="smart-tabs" class="flex items-center gap-1">
+                <button type="button" data-sc="BTC" data-active="true" class="seg-btn">BTC</button>
+                <button type="button" data-sc="ETH" data-active="false" class="seg-btn">ETH</button>
+                <button type="button" data-sc="SOL" data-active="false" class="seg-btn">SOL</button>
+              </div>
+              <button id="btn-smart-jump" type="button" class="pill-gold">看K线 &gt;</button>
+            </div>
+          </div>
+          <div id="smart-bars" class="space-y-3 text-xs"></div>
+          <div id="smart-note" class="mt-3 p-2.5 rounded-lg text-xs leading-relaxed pill-gold-tag"></div>
+        </article>
+
+        <!-- CFTC COT 华尔街机构期货持仓周报 (点击直达对应期货合约 K 线) -->
+        <article class="card p-4 lg:col-span-7 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">华尔街机构期货持仓周报 (CFTC COT)</h2>
+              <p class="text-xs c-dim mt-0.5">官方公开接口直连 · 点击任意期货品种跳转行情中心 K 线</p>
+            </div>
+            <span id="cftc-date" class="pill-tag pill-gray tabular">--</span>
+          </div>
+          <div class="w-full overflow-x-auto">
+            <table class="data-table w-full text-xs tabular">
+              <thead>
+                <tr>
+                  <th>合约品种</th>
+                  <th class="text-right">资管净仓</th>
+                  <th class="text-right">资管周变化</th>
+                  <th class="text-right">对冲净仓</th>
+                  <th class="text-right">对冲周变化</th>
+                  <th>动向</th>
+                  <th class="text-right">行情</th>
+                </tr>
+              </thead>
+              <tbody id="cftc-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 3: 期权交割                                                 -->
+      <!-- =============================================================== -->
+      <section id="sec-options" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-3.5 pc-grid">
+        <article class="card p-4 lg:col-span-7 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">期权最大痛点 & 行权价筹码墙</h2>
+              <p class="text-xs c-dim mt-0.5">Deribit 全量期权链实时解算 · Call 阻力墙 / Put 支撑墙</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <div id="opt-coin-tabs" class="flex items-center gap-1">
+                <button type="button" data-oc="BTC" data-active="true" class="seg-btn">BTC</button>
+                <button type="button" data-oc="ETH" data-active="false" class="seg-btn">ETH</button>
+              </div>
+              <select id="opt-exp-sel" class="text-xs rounded-lg border border-[var(--border-hair)] bg-[var(--bg-sub)] text-white px-2 py-1" aria-label="交割池">
+                <option value="major">最大持仓交割池</option>
+                <option value="second">次大交割池</option>
+              </select>
+              <button id="btn-opt-jump" type="button" class="pill-gold">看K线 &gt;</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 h5-kpi-2col gap-2 mb-3 text-xs tabular">
+            <div class="subcard p-2.5 min-w-0">
+              <div class="c-dim">最大痛点 (Max Pain)</div>
+              <div id="opt-mp" class="text-base font-bold c-gold mt-0.5">--</div>
+              <div id="opt-mp-diff" class="c-sub mt-0.5">--</div>
+            </div>
+            <div class="subcard p-2.5 min-w-0">
+              <div class="c-dim">Call 阻力墙</div>
+              <div id="opt-cw" class="text-base font-bold c-red mt-0.5">--</div>
+              <div id="opt-cw-oi" class="c-sub mt-0.5">--</div>
+            </div>
+            <div class="subcard p-2.5 min-w-0">
+              <div class="c-dim">Put 支撑墙</div>
+              <div id="opt-pw" class="text-base font-bold c-green mt-0.5">--</div>
+              <div id="opt-pw-oi" class="c-sub mt-0.5">--</div>
+            </div>
+            <div class="subcard p-2.5 min-w-0">
+              <div class="c-dim">Put/Call 比</div>
+              <div id="opt-pcr" class="text-base font-bold mt-0.5">--</div>
+              <div id="opt-notional" class="c-sub mt-0.5">--</div>
+            </div>
+          </div>
+
+          <div class="subcard p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+              <span id="opt-exp-title" class="c-sub">行权价持仓分布 (OI Wall)</span>
+              <div class="flex items-center gap-3 c-sub">
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--red);"></i> Call OI</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--green);"></i> Put OI</span>
+                <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: var(--gold);"></i> 痛点</span>
+              </div>
+            </div>
+            <div id="opt-chart" class="w-full overflow-x-auto"></div>
+          </div>
+        </article>
+
+        <article class="card p-4 lg:col-span-5 min-w-0">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold">跨市场交割与结算倒计时</h2>
+              <p class="text-xs c-dim mt-0.5">纯规则推算 · Deribit / CME / OPEX / 四巫日 / 商品移仓</p>
+            </div>
+            <span class="pill-tag pill-green">永不过期</span>
+          </div>
+          <div id="settlement-cards" class="space-y-2.5 text-xs"></div>
+        </article>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 4: 行情中心 (Real-Time Cross-Market K-Line & Quote Center)  -->
+      <!-- =============================================================== -->
+      <section id="sec-market" class="hidden space-y-3.5">
+
+        <!-- Breadcrumb back bar when jumped from 全景风向 / 合约大户 -->
+        <div id="market-back-bar" class="hidden flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] text-xs">
+          <button id="btn-back-origin" type="button" class="c-gold font-medium flex items-center gap-1">
+            ← 返回 <span id="back-origin-name">全景风向</span>
+          </button>
+          <span class="c-sub">实时直连 K 线行情中心</span>
+        </div>
+
+        <div id="market-layout" class="flex flex-col-reverse lg:flex-row gap-3.5 items-stretch">
+
+          <!-- Left Sidebar: 49 Live Cross-Market Instruments + Search -->
+          <aside id="market-sidebar" class="card p-3.5 w-full lg:w-[340px] shrink-0 flex flex-col max-h-[580px]">
+            <form id="market-search-form" class="flex items-center gap-1.5 mb-2.5">
+              <input id="market-search-input" type="text" placeholder="搜索标的或输入美股/币种代码回车..." class="w-full px-3 py-1.5 rounded-lg bg-[var(--bg-sub)] border border-[var(--border-hair)] text-xs text-white placeholder-[#647087] focus:outline-none focus:border-[var(--gold)]" />
+              <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[var(--gold-soft)] border border-[var(--gold-border)] c-gold text-xs shrink-0">查K线</button>
+            </form>
+
+            <div id="market-cat-tabs" class="flex flex-wrap items-center gap-1 pb-2 border-b border-[var(--border-soft)] mb-2">
+              <button type="button" data-mcat="all" data-active="true" class="seg-btn">全部</button>
+              <button type="button" data-mcat="crypto" data-active="false" class="seg-btn">加密合约</button>
+              <button type="button" data-mcat="sectors" data-active="false" class="seg-btn">美股板块</button>
+              <button type="button" data-mcat="macro" data-active="false" class="seg-btn">宏观期货</button>
+              <button type="button" data-mcat="leaders" data-active="false" class="seg-btn">美股龙头</button>
+            </div>
+
+            <div id="market-quote-list" class="overflow-y-auto divide-y divide-[var(--border-soft)] text-xs tabular flex-1"></div>
+          </aside>
+
+          <!-- Right Main Panel: Real-Time K-Line Candlestick Chart & Details -->
+          <div class="card p-4 flex-1 min-w-0 flex flex-col">
+            <!-- Active Instrument Header -->
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[var(--border-soft)]">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h2 id="mk-symbol" class="text-lg font-bold tracking-tight tabular">BTC</h2>
+                  <span id="mk-name" class="text-xs c-sub">比特币永续</span>
+                  <span id="mk-provider" class="pill-tag pill-green">--</span>
+                </div>
+                <div class="flex items-baseline gap-2.5 mt-1.5 tabular">
+                  <span id="mk-price" class="text-2xl font-bold">--</span>
+                  <span id="mk-chg" class="text-sm font-semibold">--</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 text-xs tabular">
+                <div class="subcard px-2.5 py-1.5">
+                  <span class="c-dim block">区间最高</span>
+                  <span id="mk-high" class="font-semibold">--</span>
+                </div>
+                <div class="subcard px-2.5 py-1.5">
+                  <span class="c-dim block">区间最低</span>
+                  <span id="mk-low" class="font-semibold">--</span>
+                </div>
+                <div class="subcard px-2.5 py-1.5">
+                  <span class="c-dim block">成交额/量</span>
+                  <span id="mk-vol" class="font-semibold">--</span>
+                </div>
+                <a id="mk-tv-link" href="https://www.tradingview.com/chart/" target="_blank" rel="noopener" class="pill-gold py-2">TradingView ↗</a>
+              </div>
+            </div>
+
+            <!-- Timeframe Switcher + Crosshair OHLC Readout -->
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+              <div id="mk-iv-tabs" class="flex items-center gap-1">
+                <button type="button" data-iv="15m" data-active="false" class="seg-btn">15m</button>
+                <button type="button" data-iv="1H" data-active="true" class="seg-btn">1H</button>
+                <button type="button" data-iv="4H" data-active="false" class="seg-btn">4H</button>
+                <button type="button" data-iv="1D" data-active="false" class="seg-btn">1D</button>
+                <button type="button" data-iv="1W" data-active="false" class="seg-btn">1W</button>
+              </div>
+              <div id="mk-ohlc-readout" class="tabular c-sub flex flex-wrap items-center gap-2.5">
+                <span>移动光标查看单根 K 线 OHLC</span>
+              </div>
+            </div>
+
+            <!-- Real-Time Interactive K-Line Canvas -->
+            <div class="subcard p-2.5 relative flex-1 min-h-[340px] flex flex-col">
+              <div id="mk-loading" class="hidden absolute inset-0 z-10 flex items-center justify-center rounded-lg" style="background: rgba(17, 21, 29, 0.78);">
+                <span class="text-xs c-gold">正在直连交易所拉取真实 K 线...</span>
+              </div>
+              <div id="mk-chart-wrap" class="w-full h-[340px] relative select-none">
+                <canvas id="mk-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+              </div>
+              <div class="flex items-center justify-between text-xs c-dim pt-2 border-t border-[var(--border-soft)] mt-2 tabular">
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: #eab308;"></i> MA7</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-0.5 inline-block" style="background: #3b82f6;"></i> MA25</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--red);"></i> 阳线</span>
+                  <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--green);"></i> 阴线</span>
+                </div>
+                <span id="mk-updated">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="pt-2 pb-6 text-center text-xs c-dim leading-relaxed max-w-3xl mx-auto">
+        数据 100% 实时直连 CNN · CFTC · Deribit · OKX · Hyperliquid · DeFiLlama · Polymarket · Yahoo Finance 等公开权威源，全站标的均已打通「行情中心」实时 K 线跳转，零模拟行情、零 AI 主观加工。
+      </footer>
+    </main>
+
+    <!-- H5 Bottom Tab Bar (fixed on mobile viewport, sticky inside desktop H5 frame) -->
+    <nav class="h5-nav-bottom fixed md:hidden bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--border-hair)] py-2.5 text-xs" style="background: rgba(11, 14, 20, 0.96); backdrop-filter: blur(10px); padding-bottom: max(10px, env(safe-area-inset-bottom));">
+      <button type="button" data-tab="macro" class="flex flex-col items-center gap-0.5 c-gold font-semibold"><span>全景风向</span></button>
+      <button type="button" data-tab="futures" class="flex flex-col items-center gap-0.5 c-sub"><span>合约大户</span></button>
+      <button type="button" data-tab="options" class="flex flex-col items-center gap-0.5 c-sub"><span>期权交割</span></button>
+      <button type="button" data-tab="market" class="flex flex-col items-center gap-0.5 c-sub"><span>行情中心</span></button>
+    </nav>
+  </div>
+
+  <!-- Universal Drill-Down Sheet (H5 Bottom Drawer / PC Right Inspector) -->
+  <div id="sheet-backdrop" class="hidden fixed inset-0 z-50 flex items-end justify-center">
+    <div id="sheet-panel" class="w-full max-w-xl rounded-t-2xl max-h-[88vh] lg:max-h-none flex flex-col overflow-hidden">
+      <div class="flex justify-center pt-2.5 pb-1 lg:hidden">
+        <div class="w-10 h-1 rounded-full bg-[#2f384d]"></div>
+      </div>
+      <div class="px-4 py-3 flex items-start justify-between gap-3 border-b border-[var(--border-hair)]">
+        <div class="min-w-0">
+          <h3 id="sheet-title" class="text-base font-semibold tracking-tight">--</h3>
+          <p id="sheet-subtitle" class="text-xs c-sub mt-0.5">--</p>
+        </div>
+        <button id="sheet-close" type="button" class="w-7 h-7 rounded-full bg-[var(--bg-sub)] border border-[var(--border-hair)] text-sm c-sub hover:text-white shrink-0 flex items-center justify-center" aria-label="关闭">×</button>
+      </div>
+      <div id="sheet-body" class="p-4 overflow-y-auto space-y-3.5 text-xs flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    window.__PRELOADED_DASHBOARD__ = window.__PRELOADED_DASHBOARD__ || null;
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ui = {
+        tab: 'macro',
+        prevTab: null,
+        h5Mode: false,
+        fomcIdx: 0,
+        smartCoin: 'BTC',
+        optCoin: 'BTC',
+        optPool: 'major',
+        marketCat: 'all',
+        marketSearch: '',
+        activeSymbol: 'BTC',
+        activeInterval: '1H',
+        data: null,
+        marketList: [],
+        kline: null,
+        hoverIdx: -1
+      };
+
+      const TAB_NAMES = { macro: '全景风向', futures: '合约大户', options: '期权交割', market: '行情中心' };
+
+      // ================================================================
+      // FORMATTERS
+      // ================================================================
+      function fmtUsd(v) {
+        if (v == null || !Number.isFinite(v)) return '--';
+        const a = Math.abs(v), sign = v < 0 ? '-' : '';
+        if (a >= 1e9) return `${sign}$${(a / 1e9).toFixed(2)}B`;
+        if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(2)}M`;
+        if (a >= 1e3) return `${sign}$${(a / 1e3).toFixed(1)}K`;
+        return `${sign}$${a.toFixed(0)}`;
+      }
+      function fmtPx(v, unit = 'USD') {
+        if (v == null || !Number.isFinite(Number(v))) return '--';
+        const n = Number(v);
+        const pre = unit === 'USD' ? '$' : '';
+        const suf = unit === '%' ? '%' : '';
+        if (n >= 1000) return `${pre}${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}${suf}`;
+        if (n >= 10) return `${pre}${n.toFixed(2)}${suf}`;
+        if (n >= 0.1) return `${pre}${n.toFixed(4)}${suf}`;
+        return `${pre}${n.toFixed(5)}${suf}`;
+      }
+      function fmtPct(v, digits = 2) {
+        if (v == null || !Number.isFinite(Number(v))) return '--';
+        const n = Number(v);
+        return `${n >= 0 ? '+' : ''}${n.toFixed(digits)}%`;
+      }
+      function ratingStyle(score) {
+        if (score <= 45) return { color: 'var(--green)', pill: 'pill-green' };
+        if (score <= 55) return { color: 'var(--text-main)', pill: 'pill-gray' };
+        return { color: 'var(--red)', pill: 'pill-red' };
+      }
+
+      // ================================================================
+      // UNIVERSAL JUMP TO MARKET CENTER (核心跨模块跳转能力)
+      // ================================================================
+      function jumpToMarket(symbol, defaultInterval = '') {
+        if (!symbol) return;
+        closeSheet();
+        if (ui.tab !== 'market') {
+          ui.prevTab = ui.tab;
+        }
+        ui.tab = 'market';
+        ui.activeSymbol = symbol;
+        const found = ui.marketList.find(x => x.symbol.toUpperCase() === symbol.toUpperCase());
+        const isCrypto = found ? found.category === 'crypto' : ['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'DOGE', 'ETH-BTC'].includes(symbol.toUpperCase());
+        ui.activeInterval = defaultInterval || (isCrypto ? '1H' : '1D');
+
+        try {
+          const targetHash = `#market/${encodeURIComponent(symbol)}`;
+          if (location.hash !== targetHash) history.pushState(null, '', targetHash);
+        } catch { /* ignore in sandboxed iframe */ }
+
+        syncLayout(true);
+        loadKline(ui.activeSymbol, ui.activeInterval).finally(() => loadMarketListIfNeeded());
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Delegate [data-jump] clicks anywhere in the page
+      document.addEventListener('click', e => {
+        const target = e.target.closest('[data-jump]');
+        if (target) {
+          e.stopPropagation();
+          jumpToMarket(target.dataset.jump, target.dataset.jumpIv || '');
+        }
+      });
+
+      // ================================================================
+      // SVG AREA CHART FOR DRILL-DOWNS
+      // ================================================================
+      function buildAreaChartSvg(points, color = '#eab308', height = 135, labels = null) {
+        if (!points || points.length < 2) return '<div class="py-8 text-center c-dim">暂无历史序列数据</div>';
+        const vals = points.map(p => Number(p.y));
+        const min = Math.min(...vals), max = Math.max(...vals), span = Math.max(max - min, 0.001);
+        const w = 360, h = height, padX = 12, padT = 16, padB = labels ? 24 : 12, plotH = h - padT - padB;
+        const coords = vals.map((v, i) => [
+          padX + (i / (vals.length - 1)) * (w - padX * 2),
+          padT + plotH - ((v - min) / span) * plotH
+        ]);
+        const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L${coords.at(-1)[0].toFixed(1)},${(padT + plotH).toFixed(1)} L${coords[0][0].toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+        const last = coords.at(-1);
+        const gid = 'g_' + Math.random().toString(36).slice(2, 8);
+        const xHtml = labels ? labels.map((lb, idx) => {
+          const x = padX + (idx / Math.max(1, labels.length - 1)) * (w - padX * 2);
+          const anchor = idx === 0 ? 'start' : idx === labels.length - 1 ? 'end' : 'middle';
+          return `<text x="${x.toFixed(1)}" y="${h - 4}" text-anchor="${anchor}" fill="#647087" font-size="12">${lb}</text>`;
+        }).join('') : '';
+        return `
+          <svg viewBox="0 0 ${w} ${h}" class="w-full" style="height:${h}px;">
+            <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.34" /><stop offset="100%" stop-color="${color}" stop-opacity="0.01" /></linearGradient></defs>
+            <path d="${areaPath}" fill="url(#${gid})" />
+            <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="${color}" />
+            ${xHtml}
+          </svg>
+        `;
+      }
+
+      function openSheet(title, subtitle, bodyHtml) {
+        document.getElementById('sheet-title').textContent = title;
+        document.getElementById('sheet-subtitle').textContent = subtitle;
+        document.getElementById('sheet-body').innerHTML = bodyHtml;
+        document.getElementById('sheet-backdrop').classList.remove('hidden');
+      }
+      function closeSheet() {
+        document.getElementById('sheet-backdrop').classList.add('hidden');
+      }
+
+      // ================================================================
+      // RENDER TAB 1: 全景风向
+      // ================================================================
+      function renderMacro() {
+        const m = ui.data.macro;
+
+        if (m.cnn) {
+          const us = m.cnn, st = ratingStyle(us.score);
+          document.getElementById('us-score').textContent = us.score;
+          document.getElementById('us-score').style.color = st.color;
+          document.getElementById('us-rating').textContent = us.rating;
+          document.getElementById('us-rating').className = 'pill-tag ' + st.pill;
+          document.getElementById('us-dot').style.left = Math.max(4, Math.min(96, us.score)) + '%';
+          document.getElementById('us-prev').innerHTML = `昨收 ${us.prev} <span class="${us.delta >= 0 ? 'c-red' : 'c-green'}">(${us.delta >= 0 ? '+' : ''}${us.delta})</span>`;
+          document.getElementById('us-week').textContent = `上周 ${us.week}`;
+
+          document.getElementById('cnn-factors-list').innerHTML = (us.factors || []).map((f, idx) => {
+            const fst = ratingStyle(f.score);
+            const barColor = f.score <= 45 ? 'var(--green)' : f.score <= 55 ? 'var(--gray-bar)' : 'var(--red)';
+            return `
+              <div data-factor-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1 px-1.5 rounded-md row-click">
+                <span class="col-span-3 c-sub truncate">${f.name}</span>
+                <div class="col-span-5 h-1.5 rounded-full bg-[#1e2533] overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${Math.max(4, f.score)}%; background:${barColor};"></div>
+                </div>
+                <span class="col-span-1 text-right font-semibold tabular">${f.score}</span>
+                <span class="col-span-3 text-right font-medium whitespace-nowrap" style="color:${fst.color};">${f.rating}</span>
+              </div>
+            `;
+          }).join('');
+          document.querySelectorAll('[data-factor-idx]').forEach(el => {
+            el.addEventListener('click', () => {
+              const f = us.factors[Number(el.dataset.factorIdx)];
+              openSheet(`CNN 因子 · ${f.name}`, `当前分值 ${f.score}（${f.rating}） · 近 60 日历史趋势`, `
+                <div class="subcard p-3">
+                  <div class="flex justify-between mb-2"><span class="c-sub">60日走势曲线</span><span class="font-semibold c-gold tabular">${f.score} · ${f.rating}</span></div>
+                  ${buildAreaChartSvg(f.history, f.score > 55 ? '#f43f5e' : f.score < 45 ? '#10b981' : '#eab308', 160, ['60日前', '30日前', '最新'])}
+                </div>
+              `);
+            });
+          });
+        }
+
+        if (m.alt) {
+          const cr = m.alt, st = ratingStyle(cr.score);
+          document.getElementById('crypto-score').textContent = cr.score;
+          document.getElementById('crypto-score').style.color = st.color;
+          document.getElementById('crypto-rating').textContent = cr.rating;
+          document.getElementById('crypto-rating').className = 'pill-tag ' + st.pill;
+          document.getElementById('crypto-dot').style.left = Math.max(4, Math.min(96, cr.score)) + '%';
+          document.getElementById('crypto-prev').innerHTML = `昨日 ${cr.prev} <span class="${cr.delta >= 0 ? 'c-red' : 'c-green'}">(${cr.delta >= 0 ? '+' : ''}${cr.delta})</span>`;
+          document.getElementById('crypto-week').textContent = `上周 ${cr.week}`;
+        }
+
+        // Volatility Term Structure
+        const vix = m.vix;
+        if (vix) {
+          const inverted = vix.vix9d.price > vix.vix.price || vix.vix.price > vix.vix3m.price;
+          const vp = document.getElementById('vix-status-pill');
+          vp.textContent = inverted ? `期限倒挂 · 恐慌预警 · ${vix.ratio}` : `陡峭升水 · 情绪宽松 · ${vix.ratio}`;
+          vp.className = 'pill-tag tabular ' + (inverted ? 'pill-red' : 'pill-green');
+          const setV = (id, obj) => {
+            document.getElementById(id + '-val').textContent = obj.price.toFixed(2);
+            const ce = document.getElementById(id + '-chg');
+            ce.textContent = fmtPct(obj.chgPct);
+            ce.className = 'text-xs mt-0.5 ' + (obj.chgPct > 0 ? 'c-red' : obj.chgPct < 0 ? 'c-green' : 'c-sub');
+          };
+          setV('vix9d', vix.vix9d);
+          setV('vix', vix.vix);
+          setV('vix3m', vix.vix3m);
+        }
+        document.getElementById('btc-dvol-val').textContent = m.dvol.btc != null ? `${m.dvol.btc}%` : '--';
+        document.getElementById('btc-dvol-chg').textContent = m.dvol.btcChg != null ? `${fmtPct(m.dvol.btcChg, 1)} ›` : '行情 ›';
+        document.getElementById('eth-dvol-val').textContent = m.dvol.eth != null ? `${m.dvol.eth}%` : '--';
+        document.getElementById('eth-dvol-chg').textContent = m.dvol.ethChg != null ? `${fmtPct(m.dvol.ethChg, 1)} ›` : '行情 ›';
+
+        // Cross-Asset Ratios (all wired to Market Center via data-jump)
+        const r = m.ratios || {};
+        const ratioCards = [
+          r.goldSilver && {
+            title: '金银比', pair: 'XAU / XAG ›', jump: r.goldSilver.marketSymbol,
+            val: `${r.goldSilver.value}<span class="text-xs font-normal c-sub ml-0.5">倍</span>`,
+            chg: r.goldSilver.chgPct,
+            tag: r.goldSilver.value >= 80 ? '避险极值 · 白银低估' : r.goldSilver.value <= 65 ? '白银强势修复' : '历史中枢区间',
+            tagCls: r.goldSilver.value >= 80 ? 'pill-gold-tag' : 'pill-green'
+          },
+          r.copperGold && {
+            title: '铜金比', pair: 'HG / XAU ×1000 ›', jump: r.copperGold.marketSymbol,
+            val: `${r.copperGold.value}`, chg: r.copperGold.chgPct,
+            tag: r.copperGold.chgPct >= 0 ? '复苏定价升温' : '避险防御占优',
+            tagCls: r.copperGold.chgPct >= 0 ? 'pill-red' : 'pill-green'
+          },
+          r.ndxSpx && {
+            title: '纳指/标普比', pair: 'NDX / SPX ›', jump: r.ndxSpx.marketSymbol,
+            val: `${r.ndxSpx.value}`, chg: r.ndxSpx.chgPct,
+            tag: r.ndxSpx.chgPct >= 0 ? '科技成长领涨' : '防御价值股抗跌',
+            tagCls: r.ndxSpx.chgPct >= 0 ? 'pill-red' : 'pill-green'
+          },
+          r.ethBtc && {
+            title: 'ETH/BTC 汇率', pair: 'ETH / BTC ›', jump: r.ethBtc.marketSymbol,
+            val: `${r.ethBtc.value}`, chg: r.ethBtc.chgPct,
+            tag: r.ethBtc.value < 0.04 ? 'BTC吸血强势区' : '山寨扩散窗口',
+            tagCls: r.ethBtc.value < 0.04 ? 'pill-green' : 'pill-red'
+          }
+        ].filter(Boolean);
+
+        document.getElementById('ratios-grid').innerHTML = ratioCards.map(c => `
+          <div data-jump="${c.jump}" class="subcard p-3 row-click" title="点击跳转 ${c.jump} 行情中心 K 线">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium">${c.title}</span>
+              <span class="c-gold truncate ml-1">${c.pair}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-1 mb-2">
+              <span class="text-lg font-bold">${c.val}</span>
+              <span class="text-xs font-medium ${c.chg >= 0 ? 'c-red' : 'c-green'}">${fmtPct(c.chg)}</span>
+            </div>
+            <span class="pill-tag ${c.tagCls}">${c.tag}</span>
+          </div>
+        `).join('');
+
+        // Stablecoin Printer
+        const st = m.stables;
+        if (st) {
+          document.getElementById('stable-total').textContent = fmtUsd(st.totalUsd);
+          const s7 = document.getElementById('stable-7d');
+          s7.textContent = `7d ${fmtUsd(st.chg7dUsd)}`;
+          s7.className = 'text-xs mt-1 ' + (st.chg7dUsd >= 0 ? 'c-red' : 'c-green');
+          const s30 = document.getElementById('stable-30d');
+          s30.textContent = fmtUsd(st.chg30dUsd);
+          s30.className = 'text-lg font-bold ' + (st.chg30dUsd >= 0 ? 'c-red' : 'c-red');
+          document.getElementById('stable-regime').textContent = st.chg30dUsd < 0 ? '净赎回抽水 · 存量防御' : '净增发注水 · 增量进攻';
+          const colors = ['#10b981', '#3b82f6', '#eab308', '#64748b'];
+          document.getElementById('stable-bar').innerHTML = st.dominance.map((d, i) => `<div style="width:${d.pct}%; background:${colors[i]};"></div>`).join('');
+          document.getElementById('stable-legend').innerHTML = st.dominance.map((d, i) => `
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 rounded-sm inline-block" style="background:${colors[i]};"></i><span>${d.symbol}</span><strong class="text-white">${d.pct}%</strong></span>
+          `).join('');
+        }
+
+        // FOMC Meetings & Treasury Yield Anchors (clickable -> Market Center)
+        const meetings = m.fomcMeetings || [];
+        if (meetings.length) {
+          if (ui.fomcIdx >= meetings.length) ui.fomcIdx = 0;
+          document.getElementById('fomc-tabs').innerHTML = meetings.map((mt, idx) => `
+            <button type="button" data-fomc="${idx}" data-active="${idx === ui.fomcIdx}" class="seg-btn">${mt.tabLabel}</button>
+          `).join('');
+          document.querySelectorAll('[data-fomc]').forEach(btn => {
+            btn.addEventListener('click', () => { ui.fomcIdx = Number(btn.dataset.fomc); renderMacro(); });
+          });
+          const cur = meetings[ui.fomcIdx];
+          document.getElementById('fomc-active-title').textContent = cur.title;
+          document.getElementById('fomc-active-vol').textContent = `24h成交 ${fmtUsd(cur.vol24h)}`;
+          document.getElementById('fomc-outcomes').innerHTML = cur.outcomes.slice(0, 4).map(o => {
+            const barColor = o.tone === 'green' ? 'var(--green)' : o.tone === 'red' ? 'var(--red)' : 'var(--gold)';
+            return `
+              <div class="grid grid-cols-12 items-center gap-2">
+                <span class="col-span-3 truncate">${o.label}</span>
+                <div class="col-span-7 h-2 rounded-full bg-[#1d2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(1.5, o.pct)}%; background:${barColor};"></div></div>
+                <span class="col-span-2 text-right font-semibold tabular" style="color:${barColor};">${o.pct.toFixed(1)}%</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const y = m.yields;
+        if (y) {
+          document.getElementById('yield-anchors').innerHTML = [
+            { label: '2Y 美债 ›', val: `${y.y2.toFixed(3)}%`, cls: 'text-white', jump: 'US2Y' },
+            { label: '10Y 美债 ›', val: `${y.y10.toFixed(3)}%`, cls: 'text-white', jump: 'US10Y' },
+            { label: '10Y-2Y', val: `${y.spreadBp >= 0 ? '+' : ''}${y.spreadBp}bp`, cls: y.spreadBp >= 0 ? 'c-red' : 'c-green', jump: 'US10Y' },
+            { label: '美元 DXY ›', val: y.dxy != null ? y.dxy.toFixed(2) : '--', cls: 'text-white', jump: 'DXY' }
+          ].map(a => `
+            <div data-jump="${a.jump}" class="subcard p-2.5 row-click" title="点击跳转 ${a.jump} 行情中心 K 线">
+              <div class="c-dim mb-1 truncate">${a.label}</div>
+              <div class="font-bold text-sm ${a.cls}">${a.val}</div>
+            </div>
+          `).join('');
+        }
+
+        // Polymarket Predictions
+        document.getElementById('poly-list').innerHTML = (m.predictions || []).map((p, idx) => {
+          const barCol = p.leadPct >= 70 ? 'var(--red)' : p.leadPct >= 35 ? 'var(--gold)' : 'var(--gray-bar)';
+          return `
+            <div data-poly-idx="${idx}" class="subcard p-3 row-click">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="pill-tag pill-gray shrink-0">${p.tag}</span>
+                  <span class="text-xs font-medium truncate">${p.title}</span>
+                </div>
+                <span class="c-dim shrink-0">&gt;</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 text-xs tabular">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <span class="truncate c-sub">${p.leadLabel} <strong style="color:${barCol};">${p.leadPct.toFixed(1)}%</strong></span>
+                  <div class="flex-1 h-1.5 rounded-full bg-[#1f2636] overflow-hidden max-w-[140px]">
+                    <div class="h-full rounded-full" style="width:${Math.max(2, p.leadPct)}%; background:${barCol};"></div>
+                  </div>
+                </div>
+                <span class="c-dim shrink-0">24h ${fmtUsd(p.vol24h)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-poly-idx]').forEach(el => {
+          el.addEventListener('click', () => {
+            const p = m.predictions[Number(el.dataset.polyIdx)];
+            openSheet(
+              p.title,
+              `Polymarket 真金盘口 · 24h成交 ${fmtUsd(p.vol24h)} · 总池 ${fmtUsd(p.totalVol)}`,
+              `<div class="space-y-2.5">
+                ${p.subMarkets.map(sm => `
+                  <div class="subcard p-3">
+                    <div class="flex justify-between mb-1.5"><span class="font-medium">${sm.label}</span><span class="font-bold c-gold tabular">${sm.pct.toFixed(1)}%</span></div>
+                    <div class="w-full h-2 rounded-full bg-[#1d2332] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(2, sm.pct)}%; background: var(--gold);"></div></div>
+                  </div>
+                `).join('')}
+                <div class="grid ${p.relatedSymbol ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                  ${p.relatedSymbol ? `<button type="button" data-jump="${p.relatedSymbol}" class="py-2.5 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看 ${p.relatedSymbol} 实盘 K 线 ›</button>` : ''}
+                  <a href="${p.url}" target="_blank" rel="noopener" class="py-2.5 rounded-xl border border-[var(--border-hair)] bg-[var(--bg-sub)] text-white font-medium text-center">Polymarket 实盘 ↗</a>
+                </div>
+              </div>`
+            );
+          });
+        });
+
+        // US Sectors (click row -> live leader quotes + direct jump to Market Center!)
+        const secs = m.sectors || [];
+        const maxAbs = Math.max(...secs.map(s => Math.abs(s.chgPct)), 1);
+        document.getElementById('sector-list').innerHTML = secs.map((s, idx) => {
+          const pos = s.chgPct >= 0;
+          const pctW = Math.min(100, (Math.abs(s.chgPct) / maxAbs) * 100);
+          return `
+            <div data-sec-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1.5 px-1.5 rounded-lg row-click tabular">
+              <div class="col-span-4 truncate">
+                <span class="font-semibold text-white">${s.ticker}</span>
+                <span class="c-sub ml-1">${s.name}</span>
+              </div>
+              <div class="col-span-3 h-1.5 rounded-full bg-[#1d2332] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.max(4, pctW).toFixed(0)}%; background:${pos ? 'var(--red)' : 'var(--green)'};"></div>
+              </div>
+              <div class="col-span-2 text-right c-sub whitespace-nowrap">$${s.price.toFixed(2)}</div>
+              <div class="col-span-3 text-right font-semibold whitespace-nowrap ${pos ? 'c-red' : 'c-green'}">${fmtPct(s.chgPct)} ›</div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-sec-idx]').forEach(el => {
+          el.addEventListener('click', async () => {
+            const s = secs[Number(el.dataset.secIdx)];
+            openSheet(
+              `${s.ticker} · ${s.name}`,
+              `ETF 最新价 $${s.price.toFixed(2)}（${fmtPct(s.chgPct)}） · 点击任意龙头直达行情中心 K 线`,
+              `<button type="button" data-jump="${s.ticker}" class="w-full py-2.5 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">
+                进入行情中心查看 ${s.ticker} 实时 K 线 ›
+              </button>
+              <div id="sector-leaders-box" class="space-y-2 tabular"><div class="py-4 text-center c-sub">正在实时拉取成分股报价...</div></div>`
+            );
+            try {
+              const j = await fetchLeadersSmart(s.leaders);
+              const box = document.getElementById('sector-leaders-box');
+              if (box && j.quotes?.length) {
+                box.innerHTML = j.quotes.map((q, i) => `
+                  <div data-jump="${q.symbol}" class="subcard px-3.5 py-2.5 flex items-center justify-between row-click">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-5 h-5 rounded-md bg-[var(--gold-soft)] c-gold flex items-center justify-center font-semibold shrink-0">${i + 1}</span>
+                      <div class="min-w-0">
+                        <div class="font-semibold text-sm">${q.symbol}</div>
+                        <div class="c-dim truncate">${q.name}</div>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      <div class="font-semibold">$${q.price.toFixed(2)}</div>
+                      <div class="${q.chgPct >= 0 ? 'c-red' : 'c-green'}">${fmtPct(q.chgPct)} · K线›</div>
+                    </div>
+                  </div>
+                `).join('');
+              }
+            } catch {
+              const box = document.getElementById('sector-leaders-box');
+              if (box) {
+                box.innerHTML = s.leaders.map((tk, i) => `
+                  <div data-jump="${tk}" class="subcard px-3.5 py-2.5 flex items-center justify-between row-click">
+                    <span class="font-semibold">${i + 1}. ${tk}</span>
+                    <span class="c-gold">查看 K 线 ›</span>
+                  </div>
+                `).join('');
+              }
+            }
+          });
+        });
+      }
+
+      // ================================================================
+      // RENDER TAB 2: 合约大户 (ALL ROWS LINKED TO MARKET CENTER!)
+      // ================================================================
+      function renderFutures() {
+        const f = ui.data.futures;
+        document.getElementById('futures-ex-pills').innerHTML = (f.exchanges || []).map(ex => `
+          <span class="pill-tag ${ex.ok ? 'pill-green' : 'pill-gray'}">${ex.name} ${ex.ok ? '实时' : '降级'}</span>
+        `).join('');
+
+        document.getElementById('oi-tbody').innerHTML = (f.oiRows || []).map(r => {
+          const regCls = r.regime.includes('上攻') || r.regime.includes('逼空') ? 'pill-red'
+                       : r.regime.includes('打压') || r.regime.includes('踩踏') ? 'pill-green'
+                       : r.regime.includes('回补') ? 'pill-gold-tag' : 'pill-gray';
+          return `
+            <tr data-jump="${r.marketSymbol}" class="row-click" title="点击跳转 ${r.sym} 实时 K 线">
+              <td class="font-semibold">${r.sym}</td>
+              <td class="text-right">
+                <div>${fmtPx(r.price)}</div>
+                <div class="${r.chg24 >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.chg24)}</div>
+              </td>
+              <td class="text-right font-medium">${fmtUsd(r.oiUsd)}</td>
+              <td class="text-right ${r.oiChg24 == null ? 'c-dim' : (r.oiChg24 >= 0 ? 'c-red' : 'c-green')}">${r.oiChg24 != null ? fmtPct(r.oiChg24) : '--'}</td>
+              <td class="text-right ${r.funding >= 0 ? 'c-red' : 'c-green'}">${r.funding != null ? (r.funding >= 0 ? '+' : '') + r.funding.toFixed(4) + '%' : '--'}</td>
+              <td><span class="pill-tag ${regCls}">${r.regime}</span></td>
+              <td class="text-right"><span class="jump-chip">K线 ›</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        // Liquidations (each row jumps to Market Center)
+        const l = f.liquidations || { longUsd: 0, shortUsd: 0, feed: [] };
+        const tot = Math.max(1, l.longUsd + l.shortUsd);
+        const lPct = Math.round((l.longUsd / tot) * 100), sPct = 100 - lPct;
+        document.getElementById('liq-long-v').textContent = `${fmtUsd(l.longUsd)} (${lPct}%)`;
+        document.getElementById('liq-short-v').textContent = `${fmtUsd(l.shortUsd)} (${sPct}%)`;
+        document.getElementById('liq-long-bar').style.width = lPct + '%';
+        document.getElementById('liq-short-bar').style.width = sPct + '%';
+        const lb = document.getElementById('liq-badge');
+        lb.textContent = lPct >= 55 ? '偏向杀多' : sPct >= 55 ? '偏向逼空' : '多空均衡';
+        lb.className = 'pill-tag ' + (lPct >= 55 ? 'pill-green' : 'pill-red');
+
+        document.getElementById('liq-list').innerHTML = (l.feed || []).map(it => `
+          <div data-jump="${it.marketSymbol}" class="py-2 px-1 rounded flex items-center justify-between gap-2 row-click">
+            <div class="flex items-center gap-2">
+              <span class="pill-tag ${it.side === 'long' ? 'pill-green' : 'pill-red'}">${it.side === 'long' ? '多单强平' : '空单强平'}</span>
+              <span class="font-medium">${it.sym}</span>
+            </div>
+            <div class="text-right">
+              <span class="font-semibold">${fmtUsd(it.usd)}</span>
+              <span class="c-dim ml-1">@ ${fmtPx(it.px)}</span>
+              <span class="c-gold ml-1">›</span>
+            </div>
+          </div>
+        `).join('') || '<div class="py-4 text-center c-dim">暂无近期大额强平样本</div>';
+
+        // 100% Real OKX Smart Money Metrics
+        const sm = f.smartMoney?.[ui.smartCoin] || {};
+        const bars = [
+          { label: '顶级大户持仓量多空比 (资金权重)', v: sm.topPosLong },
+          { label: '顶级大户账户数多空比', v: sm.topAccLong },
+          { label: '全市场散户多空人数比', v: sm.retailLong },
+          { label: '1H 主动买卖成交比 (Taker Buy)', v: sm.takerBuyPct }
+        ].filter(b => b.v != null);
+
+        document.getElementById('smart-bars').innerHTML = bars.map(b => {
+          const sh = +(100 - b.v).toFixed(1);
+          return `
+            <div>
+              <div class="flex justify-between mb-1 tabular">
+                <span class="c-sub">${b.label}</span>
+                <span><strong class="c-red">多 ${b.v}%</strong> / <strong class="c-green">空 ${sh}%</strong></span>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden flex bg-[#1e2533]">
+                <div style="width:${b.v}%; background: var(--red);"></div>
+                <div style="width:${sh}%; background: var(--green);"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        let note = `${ui.smartCoin} 当前大户与散户多空结构相对均衡。`;
+        if (sm.topPosLong != null && sm.retailLong != null) {
+          const gap = +(sm.topPosLong - sm.retailLong).toFixed(1);
+          if (gap >= 5) note = `信号：${ui.smartCoin} 大户持仓多头占比高出散户 ${gap}%，出现「大户吸筹背离」特征。`;
+          else if (gap <= -5) note = `信号：${ui.smartCoin} 散户做多拥挤度高出大户持仓 ${Math.abs(gap)}%，短线注意反向洗盘与去杠杆风险。`;
+        }
+        document.getElementById('smart-note').textContent = note;
+
+        // CFTC COT Table (every row jumps to real Futures K-line in Market Center!)
+        const cftc = f.cftc || { asOf: '--', rows: [] };
+        document.getElementById('cftc-date').textContent = `截至 ${cftc.asOf}`;
+        document.getElementById('cftc-tbody').innerHTML = cftc.rows.map(r => `
+          <tr data-jump="${r.marketSymbol}" class="row-click" title="点击跳转 ${r.name} (${r.marketSymbol}) 实盘 K 线">
+            <td class="font-medium">${r.name} <span class="c-dim">${r.marketSymbol}</span></td>
+            <td class="text-right font-semibold ${r.amNet >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.amNet, 1)}</td>
+            <td class="text-right ${r.amChg >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.amChg, 1)}</td>
+            <td class="text-right font-semibold ${r.hfNet >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.hfNet, 1)}</td>
+            <td class="text-right ${r.hfChg >= 0 ? 'c-red' : 'c-green'}">${fmtPct(r.hfChg, 1)}</td>
+            <td><span class="pill-tag pill-gray">${r.tag}</span></td>
+            <td class="text-right"><span class="jump-chip">K线 ›</span></td>
+          </tr>
+        `).join('');
+      }
+
+      // ================================================================
+      // RENDER TAB 3: 期权交割
+      // ================================================================
+      function renderOptions() {
+        const coinData = ui.data.options?.[ui.optCoin];
+        const pool = coinData?.[ui.optPool] || coinData?.major;
+        if (pool) {
+          const diff = pool.spot ? ((pool.maxPain - pool.spot) / pool.spot) * 100 : 0;
+          document.getElementById('opt-mp').textContent = fmtPx(pool.maxPain);
+          document.getElementById('opt-mp-diff').textContent = `较现价 ${fmtPct(diff, 1)}`;
+          document.getElementById('opt-cw').textContent = fmtPx(pool.callWall);
+          document.getElementById('opt-cw-oi').textContent = `${pool.callOi.toLocaleString()} ${ui.optCoin}`;
+          document.getElementById('opt-pw').textContent = fmtPx(pool.putWall);
+          document.getElementById('opt-pw-oi').textContent = `${pool.putOi.toLocaleString()} ${ui.optCoin}`;
+          document.getElementById('opt-pcr').textContent = pool.pcr.toFixed(2);
+          document.getElementById('opt-notional').textContent = `名义 ${fmtUsd(pool.notionalUsd)}`;
+          document.getElementById('opt-exp-title').textContent = `交割日 ${pool.exp} · 行权价筹码分布 (Spot ${fmtPx(pool.spot)})`;
+
+          const strikes = pool.strikes || [];
+          const maxOi = Math.max(...strikes.map(s => Math.max(s.call, s.put)), 1);
+          const colW = 54, padL = 14, padR = 14, chartH = 120, svgH = 156;
+          const svgW = Math.max(360, padL + padR + strikes.length * colW);
+          document.getElementById('opt-chart').innerHTML = `
+            <svg viewBox="0 0 ${svgW} ${svgH}" style="min-width:${svgW}px; width:100%; height:156px;">
+              <line x1="${padL}" y1="${14 + chartH}" x2="${svgW - padR}" y2="${14 + chartH}" stroke="#222938" stroke-width="1" />
+              ${strikes.map((s, i) => {
+                const x = padL + i * colW;
+                const cH = (s.call / maxOi) * chartH;
+                const pH = (s.put / maxOi) * chartH;
+                const isPain = s.k === pool.maxPain;
+                const lb = s.k >= 10000 ? (s.k / 1000) + 'k' : s.k.toLocaleString();
+                return `
+                  <g>
+                    ${isPain ? `<line x1="${x + 20}" y1="6" x2="${x + 20}" y2="${chartH + 14}" stroke="#eab308" stroke-width="1.5" stroke-dasharray="3 3" />` : ''}
+                    <rect x="${x + 5}" y="${14 + chartH - cH}" width="14" height="${cH.toFixed(1)}" rx="2" fill="#f43f5e" opacity="0.9" />
+                    <rect x="${x + 21}" y="${14 + chartH - pH}" width="14" height="${pH.toFixed(1)}" rx="2" fill="#10b981" opacity="0.9" />
+                    <text x="${x + 20}" y="${svgH - 4}" text-anchor="middle" fill="${isPain ? '#eab308' : '#94a0b8'}" font-size="12" font-weight="${isPain ? '700' : '400'}" class="tabular">${lb}</text>
+                  </g>
+                `;
+              }).join('')}
+            </svg>
+          `;
+        }
+
+        const now = new Date(), y = now.getUTCFullYear(), m = now.getUTCMonth();
+        const nextFri = new Date(now);
+        const df = (5 - nextFri.getUTCDay() + 7) % 7;
+        nextFri.setUTCDate(nextFri.getUTCDate() + (df === 0 && nextFri.getUTCHours() >= 8 ? 7 : df));
+        nextFri.setUTCHours(8, 0, 0, 0);
+        const lastFri = (yr, mo) => { const d = new Date(Date.UTC(yr, mo + 1, 0, 16, 0, 0)); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() - 5 + 7) % 7)); return d; };
+        const thirdFri = (yr, mo) => { const d = new Date(Date.UTC(yr, mo, 1, 20, 0, 0)); d.setUTCDate(1 + ((5 - d.getUTCDay() + 7) % 7) + 14); return d; };
+        let cme = lastFri(y, m); if (cme <= now) cme = lastFri(y, m + 1);
+        let opex = thirdFri(y, m); if (opex <= now) opex = thirdFri(y, m + 1);
+        let quad = null;
+        for (let ay = 0; ay <= 1 && !quad; ay++) for (const qm of [2, 5, 8, 11]) { const c = thirdFri(y + ay, qm); if (c > now) { quad = c; break; } }
+        let wti = new Date(Date.UTC(y, m, 18, 18, 0, 0)); if (wti <= now) wti = new Date(Date.UTC(y, m + 1, 18, 18, 0, 0));
+        const fmtD = d => d.toISOString().slice(0, 10);
+        const fmtCd = t => { const h = Math.max(1, Math.floor((t - now) / 3600000)); return h >= 24 ? `${Math.floor(h / 24)}天 ${h % 24}h` : `${h}小时内`; };
+        const btcMajor = ui.data.options?.BTC?.major;
+        const rows = [
+          { title: 'Deribit 加密期权周度交割', date: fmtD(nextFri) + ' 16:00', cd: fmtCd(nextFri), desc: btcMajor ? `最大池 ${btcMajor.exp} 名义 ${fmtUsd(btcMajor.notionalUsd)} · 痛点 ${fmtPx(btcMajor.maxPain)}` : '周五固定交割', cls: 'pill-gold-tag', jump: 'BTC' },
+          { title: 'CME 比特币/以太坊期货月度交割', date: fmtD(cme) + '（月末周五）', cd: fmtCd(cme), desc: '华尔街机构移仓与基差收敛窗口', cls: 'pill-green', jump: 'CME_BTC' },
+          { title: '美股月度期权到期日 (OPEX)', date: fmtD(opex) + '（第三周五）', cd: fmtCd(opex), desc: 'Gamma 钉住效应释放，遇休市提前一天', cls: 'pill-gray', jump: 'SPX' },
+          { title: '美股季度「四巫日」大结算', date: fmtD(quad), cd: fmtCd(quad), desc: '股指期货/期权与个股期权同日结算', cls: 'pill-red', jump: 'ES' },
+          { title: 'NYMEX 原油 / COMEX 黄金移仓', date: fmtD(wti) + ' 前后', cd: fmtCd(wti), desc: '参考移仓换月窗口（非单一精确交割日）', cls: 'pill-gray', jump: 'WTI' }
+        ];
+        document.getElementById('settlement-cards').innerHTML = rows.map(r => `
+          <div data-jump="${r.jump}" class="subcard p-3 flex items-start justify-between gap-2 row-click">
+            <div class="min-w-0">
+              <div class="font-semibold">${r.title}</div>
+              <div class="c-sub mt-0.5 tabular">${r.date}</div>
+              <div class="c-dim mt-1">${r.desc}</div>
+            </div>
+            <span class="pill-tag tabular shrink-0 ${r.cls}">${r.cd}</span>
+          </div>
+        `).join('');
+      }
+
+      // ================================================================
+      // RENDER TAB 4: 行情中心 (LIVE QUOTE LIST + INTERACTIVE K-LINE CANVAS)
+      // ================================================================
+      const clientKlineCache = new Map();
+      let marketListInFlight = null;
+      let leadersStaticCache = null;
+      const IS_STATIC_HOST = /\.github\.io$/i.test(location.hostname) || location.protocol === 'file:';
+
+      async function fetchWithRetry(url, retries = 1) {
+        let lastErr;
+        for (let i = 0; i <= retries; i++) {
+          const res = await fetch(url);
+          if (res.ok) return await res.json();
+          lastErr = new Error('HTTP ' + res.status);
+          if (i < retries) await new Promise(r => setTimeout(r, 400));
+        }
+        throw lastErr;
+      }
+
+      async function fetchLeadersSmart(symbols) {
+        if (!IS_STATIC_HOST) {
+          try {
+            return await fetchWithRetry(`/api/dashboard?action=quotes&symbols=${encodeURIComponent(symbols.join(','))}`, 0);
+          } catch { /* fallback to static */ }
+        }
+        if (!leadersStaticCache) {
+          leadersStaticCache = await fetchWithRetry('./data/leaders.json', 0);
+        }
+        const wanted = new Set(symbols.map(s => s.toUpperCase()));
+        return { quotes: (leadersStaticCache.quotes || []).filter(q => wanted.has(q.symbol.toUpperCase())) };
+      }
+
+      async function fetchDirectCryptoKline(symbol, interval) {
+        const up = symbol.toUpperCase();
+        const okxMap = { BTC: 'BTC-USDT-SWAP', ETH: 'ETH-USDT-SWAP', SOL: 'SOL-USDT-SWAP', XRP: 'XRP-USDT-SWAP', DOGE: 'DOGE-USDT-SWAP', 'ETH-BTC': 'ETH-BTC' };
+        if (okxMap[up]) {
+          const instId = okxMap[up];
+          const [cRes, tRes] = await Promise.all([
+            fetch(`https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${interval}&limit=100`),
+            fetch(`https://www.okx.com/api/v5/market/ticker?instId=${encodeURIComponent(instId)}`)
+          ]);
+          if (!cRes.ok || !tRes.ok) throw new Error('OKX unavailable');
+          const cJson = await cRes.json(), tJson = await tRes.json();
+          const candles = (cJson.data || []).slice().reverse().map(r => ({
+            t: Number(r[0]), o: Number(r[1]), h: Number(r[2]), l: Number(r[3]), c: Number(r[4]), v: Number(r[7] || r[5] || 0)
+          }));
+          const tk = tJson.data?.[0];
+          const last = Number(tk?.last || candles.at(-1)?.c || 0);
+          const open24 = Number(tk?.open24h || candles[0]?.o || last);
+          const item = ui.marketList.find(x => x.symbol.toUpperCase() === up);
+          return {
+            symbol: up, name: item?.name || up, category: 'crypto', unit: up === 'ETH-BTC' ? 'BTC' : 'USD',
+            tv: item?.tv || up, interval, provider: 'OKX 浏览器直连实盘',
+            price: last, chgPct: open24 ? +(((last - open24) / open24) * 100).toFixed(2) : 0,
+            high24h: Number(tk?.high24h || last), low24h: Number(tk?.low24h || last),
+            vol24h: Number(tk?.volCcy24h || 0) * (up === 'ETH-BTC' ? 1 : last),
+            updatedAt: new Date().toISOString(), candles
+          };
+        }
+        if (up === 'HYPE') {
+          const ivMap = { '15m': ['15m', 900000], '1H': ['1h', 3600000], '4H': ['4h', 14400000], '1D': ['1d', 86400000], '1W': ['1w', 604800000] };
+          const [hlIv, step] = ivMap[interval] || ivMap['1H'];
+          const endTime = Date.now(), startTime = endTime - step * 100;
+          const r = await fetch('https://api.hyperliquid.xyz/info', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: hlIv, startTime, endTime } })
+          });
+          if (!r.ok) throw new Error('HL unavailable');
+          const raw = await r.json();
+          const candles = raw.map(x => ({ t: Number(x.t), o: Number(x.o), h: Number(x.h), l: Number(x.l), c: Number(x.c), v: Number(x.v) * Number(x.c) }));
+          const last = candles.at(-1)?.c || 0, first = candles[Math.max(0, candles.length - 24)]?.o || last;
+          return {
+            symbol: 'HYPE', name: 'Hyperliquid 永续', category: 'crypto', unit: 'USD', tv: 'OKX:HYPEUSDT.P',
+            interval, provider: 'Hyperliquid 浏览器直连',
+            price: last, chgPct: first ? +(((last - first) / first) * 100).toFixed(2) : 0,
+            high24h: Math.max(...candles.slice(-24).map(c => c.h)), low24h: Math.min(...candles.slice(-24).map(c => c.l)),
+            vol24h: candles.slice(-24).reduce((s, c) => s + c.v, 0),
+            updatedAt: new Date().toISOString(), candles
+          };
+        }
+        throw new Error('Not direct crypto');
+      }
+
+      async function loadMarketListIfNeeded() {
+        if (ui.marketList.length) { renderMarketList(); return; }
+        if (marketListInFlight) return marketListInFlight;
+        const loadTask = async () => {
+          if (!IS_STATIC_HOST) {
+            try { return await fetchWithRetry('/api/dashboard?action=list', 1); } catch {}
+          }
+          return await fetchWithRetry('./data/market-list.json', 0);
+        };
+        marketListInFlight = loadTask()
+          .then(j => {
+            ui.marketList = j.items || [];
+            renderMarketList();
+          })
+          .catch(() => {})
+          .finally(() => { marketListInFlight = null; });
+        return marketListInFlight;
+      }
+
+      function renderMarketList() {
+        const q = ui.marketSearch.trim().toLowerCase();
+        const filtered = ui.marketList.filter(it => {
+          if (ui.marketCat !== 'all' && it.category !== ui.marketCat) return false;
+          if (q && !it.symbol.toLowerCase().includes(q) && !it.name.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        document.getElementById('market-quote-list').innerHTML = filtered.map(it => {
+          const active = it.symbol.toUpperCase() === ui.activeSymbol.toUpperCase();
+          return `
+            <div data-pick-sym="${it.symbol}" class="py-2.5 px-2.5 flex items-center justify-between gap-2 row-click rounded-lg ${active ? 'bg-[var(--gold-soft)]' : ''}">
+              <div class="min-w-0">
+                <div class="font-semibold ${active ? 'c-gold' : 'text-white'} truncate">${it.symbol}</div>
+                <div class="c-dim truncate">${it.name}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-semibold">${fmtPx(it.price, it.unit)}</div>
+                <div class="${it.chgPct == null ? 'c-dim' : (it.chgPct >= 0 ? 'c-red' : 'c-green')}">${fmtPct(it.chgPct)}</div>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div class="py-6 text-center c-dim">未找到匹配标的，可直接按回车实时查询任意代码</div>';
+
+        document.querySelectorAll('[data-pick-sym]').forEach(el => {
+          el.addEventListener('click', () => {
+            const sym = el.dataset.pickSym;
+            const item = ui.marketList.find(x => x.symbol === sym);
+            ui.activeSymbol = sym;
+            ui.activeInterval = item?.category === 'crypto' ? '1H' : '1D';
+            renderMarketList();
+            loadKline(ui.activeSymbol, ui.activeInterval);
+          });
+        });
+      }
+
+      async function loadKline(symbol, interval, force = false) {
+        const loader = document.getElementById('mk-loading');
+        document.querySelectorAll('#mk-iv-tabs button').forEach(b => b.setAttribute('data-active', b.dataset.iv === interval ? 'true' : 'false'));
+        const ck = `${symbol}_${interval}`;
+        const cached = !force ? clientKlineCache.get(ck) : null;
+        if (cached && Date.now() - cached.ts < 30000) {
+          applyKlinePayload(cached.data);
+          return;
+        }
+        loader.classList.remove('hidden');
+        try {
+          let k = null;
+          if (!IS_STATIC_HOST) {
+            try {
+              k = await fetchWithRetry(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`, 1);
+            } catch {}
+          }
+          if (!k) {
+            try {
+              k = await fetchDirectCryptoKline(symbol, interval);
+            } catch {}
+          }
+          if (!k) {
+            k = await fetchWithRetry(`./data/klines/${encodeURIComponent(symbol.toUpperCase())}.json`, 0);
+          }
+          clientKlineCache.set(ck, { ts: Date.now(), data: k });
+          applyKlinePayload(k);
+        } catch (err) {
+          document.getElementById('mk-ohlc-readout').innerHTML = `<span class="c-red">拉取 ${symbol} K 线失败：${err.message}</span>`;
+        } finally {
+          loader.classList.add('hidden');
+        }
+      }
+
+      function applyKlinePayload(k) {
+        ui.kline = k;
+        ui.hoverIdx = -1;
+        document.getElementById('mk-symbol').textContent = k.symbol;
+        document.getElementById('mk-name').textContent = k.name;
+        document.getElementById('mk-provider').textContent = k.provider;
+        document.getElementById('mk-price').textContent = fmtPx(k.price, k.unit);
+        const chgEl = document.getElementById('mk-chg');
+        chgEl.textContent = fmtPct(k.chgPct);
+        chgEl.className = 'text-sm font-semibold ' + (k.chgPct >= 0 ? 'c-red' : 'c-green');
+        document.getElementById('mk-high').textContent = fmtPx(k.high24h, k.unit);
+        document.getElementById('mk-low').textContent = fmtPx(k.low24h, k.unit);
+        document.getElementById('mk-vol').textContent = k.vol24h ? (k.category === 'crypto' ? fmtUsd(k.vol24h) : (k.vol24h >= 1e6 ? (k.vol24h / 1e6).toFixed(2) + 'M' : k.vol24h.toLocaleString())) : '--';
+        document.getElementById('mk-tv-link').href = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(k.tv || k.symbol)}`;
+        document.getElementById('mk-updated').textContent = `实盘更新 ${new Date(k.updatedAt).toLocaleTimeString('zh-CN', { hour12: false })} · ${k.candles.length} 根 K 线`;
+        drawKlineCanvas();
+        renderMarketList();
+      }
+
+      function computeMA(candles, n) {
+        return candles.map((_, i) => {
+          if (i < n - 1) return null;
+          let sum = 0;
+          for (let j = i - n + 1; j <= i; j++) sum += candles[j].c;
+          return sum / n;
+        });
+      }
+
+      function drawKlineCanvas() {
+        const k = ui.kline;
+        const canvas = document.getElementById('mk-canvas');
+        const wrap = document.getElementById('mk-chart-wrap');
+        if (!canvas || !wrap || !k || !k.candles?.length) return;
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = wrap.clientWidth || 600;
+        const H = wrap.clientHeight || 340;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const candles = k.candles;
+        const padL = 8, padR = 64, padT = 14, padB = 22;
+        const volH = 56, gap = 10;
+        const priceH = H - padT - padB - volH - gap;
+        const plotW = W - padL - padR;
+
+        const hi = Math.max(...candles.map(c => c.h));
+        const lo = Math.min(...candles.map(c => c.l));
+        const span = Math.max(hi - lo, 1e-6);
+        const maxVol = Math.max(...candles.map(c => c.v), 1);
+
+        const yOf = p => padT + priceH - ((p - lo) / span) * priceH;
+        const stepX = plotW / candles.length;
+        const barW = Math.max(2, Math.min(10, stepX * 0.68));
+
+        // Horizontal grid & price axis
+        ctx.strokeStyle = 'rgba(148, 160, 184, 0.1)';
+        ctx.fillStyle = '#647087';
+        ctx.font = '11px -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + (priceH / 4) * i;
+          const val = hi - (span / 4) * i;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+          ctx.fillText(fmtPx(val, k.unit), padL + plotW + 6, y + 4);
+        }
+
+        // Candles + Volume
+        const volTop = padT + priceH + gap;
+        candles.forEach((c, i) => {
+          const cx = padL + i * stepX + stepX / 2;
+          const up = c.c >= c.o;
+          const col = up ? '#f43f5e' : '#10b981';
+
+          // Wick
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(cx, yOf(c.h)); ctx.lineTo(cx, yOf(c.l)); ctx.stroke();
+
+          // Body
+          const yO = yOf(c.o), yC = yOf(c.c);
+          const bodyTop = Math.min(yO, yC);
+          const bodyH = Math.max(1.5, Math.abs(yC - yO));
+          ctx.fillStyle = col;
+          ctx.fillRect(cx - barW / 2, bodyTop, barW, bodyH);
+
+          // Volume bar
+          const vh = (c.v / maxVol) * volH;
+          ctx.fillStyle = up ? 'rgba(244, 63, 94, 0.35)' : 'rgba(16, 185, 129, 0.35)';
+          ctx.fillRect(cx - barW / 2, volTop + volH - vh, barW, vh);
+        });
+
+        // MA7 & MA25
+        const drawMA = (arr, color) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          let started = false;
+          arr.forEach((v, i) => {
+            if (v == null) return;
+            const x = padL + i * stepX + stepX / 2, y = yOf(v);
+            if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        };
+        drawMA(computeMA(candles, 7), '#eab308');
+        drawMA(computeMA(candles, 25), '#3b82f6');
+
+        // X-axis date ticks
+        ctx.fillStyle = '#647087';
+        ctx.textAlign = 'center';
+        const ticks = [0, Math.floor(candles.length / 2), candles.length - 1];
+        ticks.forEach(idx => {
+          if (!candles[idx]) return;
+          const d = new Date(candles[idx].t);
+          const lb = `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const x = Math.max(24, Math.min(padL + plotW - 24, padL + idx * stepX + stepX / 2));
+          ctx.fillText(lb, x, H - 5);
+        });
+
+        // Crosshair
+        const idx = ui.hoverIdx >= 0 && ui.hoverIdx < candles.length ? ui.hoverIdx : candles.length - 1;
+        const c = candles[idx];
+        if (ui.hoverIdx >= 0) {
+          const cx = padL + idx * stepX + stepX / 2;
+          const cy = yOf(c.c);
+          ctx.strokeStyle = 'rgba(234, 179, 8, 0.55)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, volTop + volH); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(padL + plotW, cy); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        const dt = new Date(c.t);
+        const dtStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        const barChg = c.o ? ((c.c - c.o) / c.o) * 100 : 0;
+        document.getElementById('mk-ohlc-readout').innerHTML = `
+          <span class="c-dim">${dtStr}</span>
+          <span>开 <strong>${fmtPx(c.o, k.unit)}</strong></span>
+          <span>高 <strong class="c-red">${fmtPx(c.h, k.unit)}</strong></span>
+          <span>低 <strong class="c-green">${fmtPx(c.l, k.unit)}</strong></span>
+          <span>收 <strong class="${barChg >= 0 ? 'c-red' : 'c-green'}">${fmtPx(c.c, k.unit)} (${fmtPct(barChg)})</strong></span>
+        `;
+      }
+
+      // ================================================================
+      // SPECIAL FOMC CURVE SHEET (With real jump buttons to ^TNX & GC=F!)
+      // ================================================================
+      function openFomcCurveSheet() {
+        const m = ui.data.macro;
+        const y = m.yields;
+        const curvePts = y ? [{ y: y.y2 }, { y: y.y10 }, { y: y.y30 }] : [];
+        const meetings = m.fomcMeetings || [];
+
+        const html = `
+          <div class="subcard p-3.5">
+            <div class="flex items-center justify-between mb-1">
+              <span class="c-sub">美国国债收益率期限曲线 (%)</span>
+              <span class="font-bold text-sm c-gold tabular">${y ? y.y30.toFixed(3) + '%' : '--'}</span>
+            </div>
+            ${y ? buildAreaChartSvg(curvePts, '#eab308', 120, ['2Y ' + y.y2.toFixed(2) + '%', '10Y ' + y.y10.toFixed(2) + '%', '30Y ' + y.y30.toFixed(2) + '%']) : ''}
+          </div>
+          <div class="c-sub font-medium pt-1">未来三次 FOMC 议息会议真金白银赔率阶梯</div>
+          <div class="space-y-3">
+            ${meetings.map(mt => `
+              <div class="subcard p-3.5 space-y-2">
+                <div class="flex items-center justify-between"><span class="font-semibold text-sm">${mt.title}</span><span class="c-dim tabular">总池 ${fmtUsd(mt.totalVol)}</span></div>
+                ${mt.outcomes.map(o => {
+                  const col = o.tone === 'green' ? 'var(--green)' : o.tone === 'red' ? 'var(--red)' : 'var(--gold)';
+                  return `<div class="grid grid-cols-12 items-center gap-2"><span class="col-span-3 truncate">${o.label}</span><div class="col-span-7 h-2 rounded-full bg-[#1e2533] overflow-hidden"><div class="h-full rounded-full" style="width:${Math.max(1.5, o.pct)}%; background:${col};"></div></div><span class="col-span-2 text-right font-semibold tabular" style="color:${col};">${o.pct.toFixed(1)}%</span></div>`;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button type="button" data-jump="US10Y" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看 10Y 美债收益率 K 线 ↗</button>
+            <button type="button" data-jump="GOLD" data-jump-iv="1D" class="py-2.5 px-3 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium text-center">查看现货黄金 K 线 ↗</button>
+          </div>
+        `;
+        openSheet('美联储 FOMC 利率路径与美债收益率曲线', 'Polymarket 真金白银合约定价 · 美债 2Y/10Y/30Y 期限曲线', html);
+      }
+
+      // ================================================================
+      // LAYOUT, HASH ROUTING & DATA LOADING
+      // ================================================================
+      function syncLayout(skipLoad = false) {
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          const act = btn.dataset.tab === ui.tab;
+          btn.setAttribute('data-active', act ? 'true' : 'false');
+          if (btn.closest('.h5-nav-bottom')) {
+            btn.className = 'flex flex-col items-center gap-0.5 ' + (act ? 'c-gold font-semibold' : 'c-sub');
+          }
+        });
+        ['macro', 'futures', 'options', 'market'].forEach(id => {
+          document.getElementById('sec-' + id).classList.toggle('hidden', ui.tab !== id);
+        });
+
+        const backBar = document.getElementById('market-back-bar');
+        if (ui.tab === 'market' && ui.prevTab && ui.prevTab !== 'market') {
+          backBar.classList.remove('hidden');
+          document.getElementById('back-origin-name').textContent = TAB_NAMES[ui.prevTab] || '上一页';
+        } else {
+          backBar.classList.add('hidden');
+        }
+
+        document.body.classList.toggle('h5-mode', ui.h5Mode);
+        document.getElementById('btn-pc').setAttribute('data-active', !ui.h5Mode ? 'true' : 'false');
+        document.getElementById('btn-h5').setAttribute('data-active', ui.h5Mode ? 'true' : 'false');
+
+        if (ui.tab === 'market' && !skipLoad) {
+          if (!ui.kline) loadKline(ui.activeSymbol, ui.activeInterval).finally(() => loadMarketListIfNeeded());
+          else {
+            loadMarketListIfNeeded();
+            setTimeout(drawKlineCanvas, 30);
+          }
+        }
+      }
+
+      function applyHashRoute() {
+        const h = location.hash || '';
+        if (h.startsWith('#market/')) {
+          const sym = decodeURIComponent(h.slice('#market/'.length));
+          if (sym) { jumpToMarket(sym); return; }
+        } else if (['#macro', '#futures', '#options', '#market'].includes(h)) {
+          ui.tab = h.slice(1);
+          syncLayout();
+        }
+      }
+
+      function renderAll() {
+        if (!ui.data) return;
+        const liveN = (ui.data.health || []).filter(h => h.status === 'live').length;
+        const totN = (ui.data.health || []).length || 8;
+        document.getElementById('health-label').textContent = `${liveN}/${totN} 实时`;
+        document.getElementById('health-dot').style.background = liveN === totN ? 'var(--green)' : 'var(--gold)';
+        renderMacro();
+        renderFutures();
+        renderOptions();
+        syncLayout();
+      }
+
+      async function loadData(force = false) {
+        const svg = document.getElementById('refresh-svg');
+        svg.classList.add('spin');
+        try {
+          if (!force && window.__PRELOADED_DASHBOARD__ && !ui.data) {
+            ui.data = window.__PRELOADED_DASHBOARD__;
+            renderAll();
+          }
+          if (location.protocol.startsWith('http')) {
+            let loaded = false;
+            if (!IS_STATIC_HOST) {
+              try {
+                const res = await fetch('/api/dashboard' + (force ? '?force=1' : ''));
+                if (res.ok) {
+                  ui.data = await res.json();
+                  loaded = true;
+                }
+              } catch {}
+            }
+            if (!loaded) {
+              const res = await fetch('./data/dashboard.json' + (force ? '?t=' + Date.now() : ''));
+              if (res.ok) {
+                ui.data = await res.json();
+                loaded = true;
+              }
+            }
+            if (loaded) renderAll();
+          }
+        } finally {
+          svg.classList.remove('spin');
+        }
+      }
+
+      // ================================================================
+      // EVENTS
+      // ================================================================
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.tab = btn.dataset.tab;
+          if (ui.tab !== 'market') ui.prevTab = null;
+          try { history.replaceState(null, '', '#' + ui.tab); } catch {}
+          syncLayout();
+        });
+      });
+
+      document.getElementById('btn-back-origin').addEventListener('click', () => {
+        ui.tab = ui.prevTab || 'macro';
+        ui.prevTab = null;
+        try { history.replaceState(null, '', '#' + ui.tab); } catch {}
+        syncLayout();
+      });
+
+      document.getElementById('btn-pc').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); setTimeout(drawKlineCanvas, 40); });
+      document.getElementById('btn-h5').addEventListener('click', () => { ui.h5Mode = true; syncLayout(); setTimeout(drawKlineCanvas, 40); });
+      document.getElementById('btn-exit-h5').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); setTimeout(drawKlineCanvas, 40); });
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        loadData(true);
+        if (ui.tab === 'market') loadKline(ui.activeSymbol, ui.activeInterval);
+      });
+      document.getElementById('sheet-close').addEventListener('click', closeSheet);
+      document.getElementById('sheet-backdrop').addEventListener('click', e => { if (e.target.id === 'sheet-backdrop') closeSheet(); });
+
+      // Drill-down triggers
+      document.getElementById('btn-fng-60d').addEventListener('click', () => {
+        const m = ui.data.macro;
+        openSheet('跨市场恐慌与贪婪 · 60日历史曲线', '美股 CNN vs 加密 Alternative.me 情绪周期对比', `
+          ${m.cnn ? `<div class="subcard p-3"><div class="flex justify-between mb-1"><span class="font-medium">美股情绪 (CNN)</span><span class="c-gold font-bold tabular">${m.cnn.score} · ${m.cnn.rating}</span></div>${buildAreaChartSvg(m.cnn.history60, '#f43f5e', 130, ['60日前', '30日前', '最新'])}</div>` : ''}
+          ${m.alt ? `<div class="subcard p-3"><div class="flex justify-between mb-1"><span class="font-medium">加密情绪 (Alt.me)</span><span class="c-green font-bold tabular">${m.alt.score} · ${m.alt.rating}</span></div>${buildAreaChartSvg(m.alt.history60, '#10b981', 130, ['60日前', '30日前', '最新'])}</div>` : ''}
+        `);
+      });
+      document.getElementById('card-us-fng').addEventListener('click', () => document.getElementById('btn-fng-60d').click());
+      document.getElementById('card-crypto-fng').addEventListener('click', () => document.getElementById('btn-fng-60d').click());
+
+      document.getElementById('btn-vol-curve').addEventListener('click', () => {
+        const m = ui.data.macro;
+        const pts = m.vix ? [{ y: m.vix.vix9d.price }, { y: m.vix.vix.price }, { y: m.vix.vix3m.price }] : [];
+        openSheet('波动率期限结构 & 加密 DVOL', `VIX/VIX3M ${m.vix?.ratio ?? '--'} · SKEW ${m.vix?.skew?.price ?? '--'}`, `
+          ${pts.length ? `<div class="subcard p-3"><div class="c-sub mb-1">美股 VIX 期限曲线</div>${buildAreaChartSvg(pts, '#10b981', 125, ['VIX9D ' + m.vix.vix9d.price, 'VIX ' + m.vix.vix.price, 'VIX3M ' + m.vix.vix3m.price])}</div>` : ''}
+          <div class="subcard p-3"><div class="flex justify-between mb-1"><span class="c-sub">BTC DVOL (24h)</span><span class="c-gold font-bold">${m.dvol.btc}%</span></div>${buildAreaChartSvg(m.dvol.btcHistory, '#eab308', 115, ['24h前', '12h前', '最新'])}</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-jump="VIX" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 VIX K 线 ›</button>
+            <button type="button" data-jump="BTC" class="py-2 rounded-xl border border-[var(--gold-border)] bg-[var(--gold-soft)] c-gold font-medium">查看 BTC K 线 ›</button>
+          </div>
+        `);
+      });
+
+      document.getElementById('btn-ratio-guide').addEventListener('click', () => {
+        openSheet('跨资产宏观黄金比值 · 区间释义', '机构常用跨市场领先指标与历史阈值', `
+          <div class="subcard p-3 space-y-1"><div class="font-semibold c-gold">金银比 (XAU / XAG)</div><p class="c-sub leading-relaxed">&gt; 80 属于避险极值与白银低估区；&lt; 65 对应白银强势修复周期。</p></div>
+          <div class="subcard p-3 space-y-1"><div class="font-semibold c-gold">铜金比 (HG / XAU × 1000)</div><p class="c-sub leading-relaxed">衡量全球增长预期与利率方向的领先指标：上行代表复苏定价升温。</p></div>
+          <div class="subcard p-3 space-y-1"><div class="font-semibold c-gold">纳指 / 标普比 (NDX / SPX)</div><p class="c-sub leading-relaxed">观察美股内部风格切换：走强代表成长科技占优，回落代表防御价值抗跌。</p></div>
+          <div class="subcard p-3 space-y-1"><div class="font-semibold c-gold">ETH / BTC 汇率</div><p class="c-sub leading-relaxed">加密市场风险偏好温度计：&lt; 0.04 处于 BTC 吸血强势区。</p></div>
+        `);
+      });
+
+      document.getElementById('btn-stable-top8').addEventListener('click', () => {
+        const top8 = ui.data.macro.stables?.top8 || [];
+        openSheet('全球稳定币 Top 8 明细', '数据源：DeFiLlama 实时流通市值与 30d 净增发', `
+          <div class="space-y-2 tabular">
+            ${top8.map((s, i) => `
+              <div class="subcard px-3 py-2.5 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-5 h-5 rounded bg-[var(--gold-soft)] c-gold flex items-center justify-center font-semibold shrink-0">${i + 1}</span>
+                  <div class="min-w-0"><div class="font-semibold truncate">${s.symbol} <span class="c-dim font-normal">${s.share}%</span></div><div class="c-dim truncate">${s.name}</div></div>
+                </div>
+                <div class="text-right shrink-0"><div class="font-semibold">${fmtUsd(s.mcap)}</div><div class="${s.chg30d >= 0 ? 'c-red' : 'c-green'}">30d ${fmtUsd(s.chg30d)}</div></div>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      });
+
+      document.getElementById('btn-fomc-modal').addEventListener('click', openFomcCurveSheet);
+      document.getElementById('btn-smart-jump').addEventListener('click', () => jumpToMarket(ui.smartCoin, '1H'));
+      document.getElementById('btn-opt-jump').addEventListener('click', () => jumpToMarket(ui.optCoin, '1H'));
+
+      document.getElementById('btn-health').addEventListener('click', () => {
+        const list = ui.data?.health || [];
+        openSheet('上游数据源健康度 & 分层缓存', `快照时间：${ui.data?.generatedAt?.replace('T', ' ').slice(0, 19) || '--'} UTC`, `
+          <div class="space-y-2">
+            ${list.map(h => `
+              <div class="subcard px-3 py-2.5 flex items-center justify-between gap-2">
+                <div><div class="font-medium">${h.name}</div><div class="c-dim">缓存层级：${h.tier === 'high' ? '高频 2m' : h.tier === 'mid' ? '中频 15m' : '低频 6h'}</div></div>
+                <span class="pill-tag ${h.status === 'live' ? 'pill-green' : h.status === 'stale' ? 'pill-gold-tag' : 'pill-red'}">${h.note}</span>
+              </div>
+            `).join('')}
+          </div>
+        `);
+      });
+
+      document.querySelectorAll('#smart-tabs button').forEach(b => {
+        b.addEventListener('click', () => {
+          ui.smartCoin = b.dataset.sc;
+          document.querySelectorAll('#smart-tabs button').forEach(x => x.setAttribute('data-active', x === b ? 'true' : 'false'));
+          renderFutures();
+        });
+      });
+      document.querySelectorAll('#opt-coin-tabs button').forEach(b => {
+        b.addEventListener('click', () => {
+          ui.optCoin = b.dataset.oc;
+          document.querySelectorAll('#opt-coin-tabs button').forEach(x => x.setAttribute('data-active', x === b ? 'true' : 'false'));
+          renderOptions();
+        });
+      });
+      document.getElementById('opt-exp-sel').addEventListener('change', e => { ui.optPool = e.target.value; renderOptions(); });
+
+      // Market Center controls
+      document.querySelectorAll('#market-cat-tabs button').forEach(b => {
+        b.addEventListener('click', () => {
+          ui.marketCat = b.dataset.mcat;
+          document.querySelectorAll('#market-cat-tabs button').forEach(x => x.setAttribute('data-active', x === b ? 'true' : 'false'));
+          renderMarketList();
+        });
+      });
+      document.getElementById('market-search-input').addEventListener('input', e => {
+        ui.marketSearch = e.target.value;
+        renderMarketList();
+      });
+      document.getElementById('market-search-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const raw = document.getElementById('market-search-input').value.trim();
+        if (raw) {
+          ui.activeSymbol = raw.toUpperCase();
+          loadKline(ui.activeSymbol, ui.activeInterval);
+        }
+      });
+      document.querySelectorAll('#mk-iv-tabs button').forEach(b => {
+        b.addEventListener('click', () => {
+          ui.activeInterval = b.dataset.iv;
+          loadKline(ui.activeSymbol, ui.activeInterval);
+        });
+      });
+
+      // K-line crosshair interaction (Mouse + Touch)
+      const mkCanvas = document.getElementById('mk-canvas');
+      function updateCrosshair(clientX) {
+        if (!ui.kline?.candles?.length) return;
+        const rect = mkCanvas.getBoundingClientRect();
+        const relX = clientX - rect.left - 8;
+        const plotW = Math.max(1, rect.width - 72);
+        const idx = Math.floor((relX / plotW) * ui.kline.candles.length);
+        ui.hoverIdx = Math.max(0, Math.min(ui.kline.candles.length - 1, idx));
+        drawKlineCanvas();
+      }
+      mkCanvas.addEventListener('mousemove', e => updateCrosshair(e.clientX));
+      mkCanvas.addEventListener('mouseleave', () => { ui.hoverIdx = -1; drawKlineCanvas(); });
+      mkCanvas.addEventListener('touchmove', e => { if (e.touches[0]) updateCrosshair(e.touches[0].clientX); }, { passive: true });
+
+      window.addEventListener('hashchange', applyHashRoute);
+      window.addEventListener('resize', () => { if (ui.tab === 'market') drawKlineCanvas(); });
+
+      loadData(false).then(applyHashRoute);
+    })();
+  </script>
+</body>
+</html>
