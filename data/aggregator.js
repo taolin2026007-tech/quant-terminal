@@ -583,9 +583,17 @@ async function fetchDeribitCurrency(currency) {
       if (s.call > callWall.call) callWall = s;
       if (s.put > putWall.put) putWall = s;
     }
-    const near = all.filter(s => s.k >= spot * 0.80 && s.k <= spot * 1.20 && (s.call + s.put) > 0);
-    const step = Math.max(1, Math.floor(near.length / 10));
-    const sampled = near.filter((_, idx) => idx % step === 0 || near[idx].k === bestK || near[idx].k === callWall.k || near[idx].k === putWall.k).slice(0, 11);
+    const loK = Math.min(spot * 0.80, putWall.k, bestK);
+    const hiK = Math.max(spot * 1.20, callWall.k, bestK);
+    const near = all.filter(s => s.k >= loK && s.k <= hiK && (s.call + s.put) > 0);
+    const step = Math.max(1, Math.floor(near.length / 9));
+    const picked = new Map();
+    near.forEach((s, idx) => {
+      if (idx % step === 0 || s.k === bestK || s.k === callWall.k || s.k === putWall.k) {
+        picked.set(s.k, s);
+      }
+    });
+    const sampled = [...picked.values()].sort((a, b) => a.k - b.k).slice(0, 12);
     return {
       exp: bucket.exp, spot: Math.round(spot), maxPain: bestK,
       callWall: callWall.k, callOi: Math.round(callWall.call),

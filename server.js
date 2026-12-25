@@ -29,6 +29,7 @@ function sendJson(res, status, data) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || '/', `http://localhost:${PORT}`);
+  console.log(`[req] ${req.method} ${url.pathname}${url.search}`);
 
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -39,30 +40,48 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    if (url.pathname === '/favicon.ico') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    // Unified /api/dashboard handler (supports ?action=list|kline|quotes as well as REST /api/market/*)
     if (url.pathname === '/api/dashboard') {
+      const action = url.searchParams.get('action');
+      if (action === 'list') {
+        const dash = await getDashboardData(false);
+        return sendJson(res, 200, await getMarketCenterList(dash));
+      }
+      if (action === 'kline') {
+        const symbol = url.searchParams.get('symbol') || 'BTC';
+        const interval = url.searchParams.get('interval') || '';
+        return sendJson(res, 200, await getMarketKline(symbol, interval));
+      }
+      if (action === 'quotes') {
+        const raw = url.searchParams.get('symbols') || '';
+        const syms = raw.split(',').map(s => s.trim()).filter(Boolean);
+        return sendJson(res, 200, { quotes: await getBatchYahooQuotes(syms) });
+      }
       const force = url.searchParams.get('force') === '1';
-      const data = await getDashboardData(force);
-      return sendJson(res, 200, data);
+      return sendJson(res, 200, await getDashboardData(force));
     }
 
     if (url.pathname === '/api/market/list') {
       const dash = await getDashboardData(false);
-      const list = await getMarketCenterList(dash);
-      return sendJson(res, 200, list);
+      return sendJson(res, 200, await getMarketCenterList(dash));
     }
 
     if (url.pathname === '/api/market/kline') {
       const symbol = url.searchParams.get('symbol') || 'BTC';
       const interval = url.searchParams.get('interval') || '';
-      const kline = await getMarketKline(symbol, interval);
-      return sendJson(res, 200, kline);
+      return sendJson(res, 200, await getMarketKline(symbol, interval));
     }
 
     if (url.pathname === '/api/market/quotes') {
       const raw = url.searchParams.get('symbols') || '';
       const syms = raw.split(',').map(s => s.trim()).filter(Boolean);
-      const quotes = await getBatchYahooQuotes(syms);
-      return sendJson(res, 200, { quotes });
+      return sendJson(res, 200, { quotes: await getBatchYahooQuotes(syms) });
     }
 
     if (url.pathname === '/api/health') {
@@ -86,6 +105,7 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {
+    console.error('[err]', url.pathname, err.message);
     return sendJson(res, 500, { error: err.message });
   }
 });

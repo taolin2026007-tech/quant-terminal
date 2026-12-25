@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>跨市场宏观 & 量化看盘终端 · 全景风向 / 合约大户 / 期权交割 / 行情中心</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311151d'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23eab308' font-family='sans-serif' font-size='15' font-weight='700'%3EQ2%3C/text%3E%3C/svg%3E" />
   <meta name="description" content="零 AI 主观加工、免 API Key 的纯结构化跨市场量化终端：实时直连 CNN、CFTC、Deribit、OKX、Hyperliquid、DeFiLlama、Polymarket 与 Yahoo Finance，内置完整行情中心 K 线联动跳转。" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -35,7 +36,7 @@
       background-color: var(--bg-canvas);
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -85,13 +86,16 @@
 
     .top-tab {
       position: relative;
-      padding: 11px 4px;
-      font-size: 14px;
+      padding: 11px 2px;
+      font-size: 13px;
       font-weight: 500;
       color: var(--text-sub);
       white-space: nowrap;
       transition: color 140ms ease;
       cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .top-tab { font-size: 14px; padding: 11px 4px; }
     }
     .top-tab[data-active="true"] {
       color: var(--text-main);
@@ -109,7 +113,7 @@
     }
 
     .seg-btn {
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 8px;
       font-size: 12px;
       font-weight: 500;
@@ -163,17 +167,20 @@
     .row-click:hover .jump-chip { opacity: 1; }
 
     /* H5 Mobile Preview Shell on Desktop */
+    body.h5-mode #h5-exit-bar { display: flex !important; }
     body.h5-mode #shell {
       max-width: 412px;
-      margin: 14px auto 32px;
+      margin: 10px auto 32px;
       border: 1px solid var(--border-hair);
       border-radius: 26px;
-      overflow: hidden;
+      overflow: clip;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
     }
     body.h5-mode .pc-grid { grid-template-columns: minmax(0, 1fr) !important; }
+    body.h5-mode .h5-kpi-2col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    body.h5-mode .h5-stack { flex-direction: column !important; align-items: flex-start !important; gap: 4px !important; }
     body.h5-mode .pc-only { display: none !important; }
-    body.h5-mode .h5-nav-bottom { display: flex !important; }
+    body.h5-mode .h5-nav-bottom { display: flex !important; position: sticky !important; bottom: 0; }
     body.h5-mode #market-layout { flex-direction: column-reverse !important; }
     body.h5-mode #market-sidebar { width: 100% !important; max-height: 360px !important; }
 
@@ -223,30 +230,36 @@
 </head>
 <body class="antialiased">
 
+  <!-- Floating Exit Bar shown only when desktop H5 Preview Mode is active -->
+  <div id="h5-exit-bar" class="hidden max-w-[412px] mx-auto mt-3 px-2 items-center justify-between text-xs">
+    <span class="c-sub">H5 手机模拟视图 (412px)</span>
+    <button id="btn-exit-h5" type="button" class="pill-gold">切回 PC 宽屏</button>
+  </div>
+
   <div id="shell" class="w-full max-w-[1440px] mx-auto min-h-screen flex flex-col">
 
     <!-- Sticky Header -->
-    <header class="sticky top-0 z-30 border-b border-[var(--border-hair)] px-3.5 sm:px-6" style="background: rgba(9, 11, 15, 0.94); backdrop-filter: blur(10px);">
-      <div class="flex items-center justify-between gap-3">
-        <nav class="flex items-center gap-4 sm:gap-7 overflow-x-auto no-scrollbar" aria-label="主导航">
+    <header class="sticky top-0 z-30 border-b border-[var(--border-hair)] px-3 sm:px-6" style="background: rgba(9, 11, 15, 0.94); backdrop-filter: blur(10px);">
+      <div class="flex items-center justify-between gap-2">
+        <nav class="flex items-center gap-3.5 sm:gap-7 overflow-x-auto no-scrollbar min-w-0" aria-label="主导航">
           <button type="button" data-tab="macro" data-active="true" class="top-tab">全景风向</button>
           <button type="button" data-tab="futures" data-active="false" class="top-tab">合约大户</button>
           <button type="button" data-tab="options" data-active="false" class="top-tab">期权交割</button>
           <button type="button" data-tab="market" data-active="false" class="top-tab">行情中心</button>
         </nav>
 
-        <div class="flex items-center gap-2 shrink-0 py-2">
-          <div class="hidden md:flex items-center rounded-lg border border-[var(--border-hair)] p-0.5 bg-[var(--bg-card)]">
+        <div class="flex items-center gap-1.5 shrink-0 py-2">
+          <div class="hidden md:flex pc-only items-center rounded-lg border border-[var(--border-hair)] p-0.5 bg-[var(--bg-card)]">
             <button id="btn-pc" type="button" class="seg-btn" data-active="true">PC 宽屏</button>
             <button id="btn-h5" type="button" class="seg-btn" data-active="false">H5 手机</button>
           </div>
 
-          <button id="btn-health" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs c-sub hover:text-white flex items-center gap-1.5" title="查看数据源实时健康度">
+          <button id="btn-health" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs c-sub hover:text-white flex items-center gap-1.5" title="查看数据源实时健康度">
             <span id="health-dot" class="w-2 h-2 rounded-full inline-block" style="background: var(--green);"></span>
             <span id="health-label" class="hidden sm:inline pc-only tabular">连接中</span>
           </button>
 
-          <button id="btn-refresh" type="button" class="px-2.5 py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs text-white hover:opacity-90 flex items-center gap-1" title="刷新全站实盘行情">
+          <button id="btn-refresh" type="button" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-[var(--border-hair)] bg-[var(--bg-card)] text-xs text-white hover:opacity-90 flex items-center gap-1" title="刷新全站实盘行情">
             <svg id="refresh-svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
               <path d="M21 3v5h-5"></path>
@@ -258,7 +271,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="flex-1 px-3 sm:px-6 py-4 space-y-5">
+    <main class="flex-1 px-3 sm:px-6 pt-4 pb-20 md:pb-6 space-y-5">
 
       <!-- =============================================================== -->
       <!-- VIEW 1: 全景风向                                                 -->
@@ -355,16 +368,16 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2 text-xs tabular">
-              <div data-jump="BTC" class="subcard px-3 py-2.5 flex items-center justify-between row-click" title="点击跳转 BTC 行情中心">
-                <span class="c-sub">BTC 隐波 DVOL</span>
-                <div class="flex items-center gap-1.5">
+              <div data-jump="BTC" class="subcard px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 h5-stack row-click" title="点击跳转 BTC 行情中心">
+                <span class="c-sub whitespace-nowrap">BTC 隐波 DVOL</span>
+                <div class="flex items-center gap-1.5 whitespace-nowrap">
                   <span id="btc-dvol-val" class="text-sm font-bold c-gold">--</span>
                   <span id="btc-dvol-chg" class="c-dim">-- ›</span>
                 </div>
               </div>
-              <div data-jump="ETH" class="subcard px-3 py-2.5 flex items-center justify-between row-click" title="点击跳转 ETH 行情中心">
-                <span class="c-sub">ETH 隐波 DVOL</span>
-                <div class="flex items-center gap-1.5">
+              <div data-jump="ETH" class="subcard px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 h5-stack row-click" title="点击跳转 ETH 行情中心">
+                <span class="c-sub whitespace-nowrap">ETH 隐波 DVOL</span>
+                <div class="flex items-center gap-1.5 whitespace-nowrap">
                   <span id="eth-dvol-val" class="text-sm font-bold c-gold">--</span>
                   <span id="eth-dvol-chg" class="c-dim">-- ›</span>
                 </div>
@@ -572,23 +585,23 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs tabular">
-            <div class="subcard p-2.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 h5-kpi-2col gap-2 mb-3 text-xs tabular">
+            <div class="subcard p-2.5 min-w-0">
               <div class="c-dim">最大痛点 (Max Pain)</div>
               <div id="opt-mp" class="text-base font-bold c-gold mt-0.5">--</div>
               <div id="opt-mp-diff" class="c-sub mt-0.5">--</div>
             </div>
-            <div class="subcard p-2.5">
+            <div class="subcard p-2.5 min-w-0">
               <div class="c-dim">Call 阻力墙</div>
               <div id="opt-cw" class="text-base font-bold c-red mt-0.5">--</div>
               <div id="opt-cw-oi" class="c-sub mt-0.5">--</div>
             </div>
-            <div class="subcard p-2.5">
+            <div class="subcard p-2.5 min-w-0">
               <div class="c-dim">Put 支撑墙</div>
               <div id="opt-pw" class="text-base font-bold c-green mt-0.5">--</div>
               <div id="opt-pw-oi" class="c-sub mt-0.5">--</div>
             </div>
-            <div class="subcard p-2.5">
+            <div class="subcard p-2.5 min-w-0">
               <div class="c-dim">Put/Call 比</div>
               <div id="opt-pcr" class="text-base font-bold mt-0.5">--</div>
               <div id="opt-notional" class="c-sub mt-0.5">--</div>
@@ -642,7 +655,7 @@
               <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[var(--gold-soft)] border border-[var(--gold-border)] c-gold text-xs shrink-0">查K线</button>
             </form>
 
-            <div id="market-cat-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-2 border-b border-[var(--border-soft)] mb-2">
+            <div id="market-cat-tabs" class="flex flex-wrap items-center gap-1 pb-2 border-b border-[var(--border-soft)] mb-2">
               <button type="button" data-mcat="all" data-active="true" class="seg-btn">全部</button>
               <button type="button" data-mcat="crypto" data-active="false" class="seg-btn">加密合约</button>
               <button type="button" data-mcat="sectors" data-active="false" class="seg-btn">美股板块</button>
@@ -727,8 +740,8 @@
       </footer>
     </main>
 
-    <!-- H5 Bottom Tab Bar -->
-    <nav class="h5-nav-bottom sticky bottom-0 z-20 flex md:hidden items-center justify-around border-t border-[var(--border-hair)] py-2.5 text-xs" style="background: rgba(11, 14, 20, 0.96); backdrop-filter: blur(10px);">
+    <!-- H5 Bottom Tab Bar (fixed on mobile viewport, sticky inside desktop H5 frame) -->
+    <nav class="h5-nav-bottom fixed md:hidden bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--border-hair)] py-2.5 text-xs" style="background: rgba(11, 14, 20, 0.96); backdrop-filter: blur(10px); padding-bottom: max(10px, env(safe-area-inset-bottom));">
       <button type="button" data-tab="macro" class="flex flex-col items-center gap-0.5 c-gold font-semibold"><span>全景风向</span></button>
       <button type="button" data-tab="futures" class="flex flex-col items-center gap-0.5 c-sub"><span>合约大户</span></button>
       <button type="button" data-tab="options" class="flex flex-col items-center gap-0.5 c-sub"><span>期权交割</span></button>
@@ -910,13 +923,13 @@
             const fst = ratingStyle(f.score);
             const barColor = f.score <= 45 ? 'var(--green)' : f.score <= 55 ? 'var(--gray-bar)' : 'var(--red)';
             return `
-              <div data-factor-idx="${idx}" class="grid grid-cols-12 items-center gap-2 py-1 px-1.5 rounded-md row-click">
+              <div data-factor-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1 px-1.5 rounded-md row-click">
                 <span class="col-span-3 c-sub truncate">${f.name}</span>
-                <div class="col-span-6 h-1.5 rounded-full bg-[#1e2533] overflow-hidden">
+                <div class="col-span-5 h-1.5 rounded-full bg-[#1e2533] overflow-hidden">
                   <div class="h-full rounded-full" style="width:${Math.max(4, f.score)}%; background:${barColor};"></div>
                 </div>
                 <span class="col-span-1 text-right font-semibold tabular">${f.score}</span>
-                <span class="col-span-2 text-right font-medium" style="color:${fst.color};">${f.rating}</span>
+                <span class="col-span-3 text-right font-medium whitespace-nowrap" style="color:${fst.color};">${f.rating}</span>
               </div>
             `;
           }).join('');
@@ -1122,16 +1135,16 @@
           const pos = s.chgPct >= 0;
           const pctW = Math.min(100, (Math.abs(s.chgPct) / maxAbs) * 100);
           return `
-            <div data-sec-idx="${idx}" class="grid grid-cols-12 items-center gap-2 py-1.5 px-2 rounded-lg row-click tabular">
+            <div data-sec-idx="${idx}" class="grid grid-cols-12 items-center gap-1.5 py-1.5 px-1.5 rounded-lg row-click tabular">
               <div class="col-span-4 truncate">
                 <span class="font-semibold text-white">${s.ticker}</span>
-                <span class="c-sub ml-1.5">${s.name}</span>
+                <span class="c-sub ml-1">${s.name}</span>
               </div>
-              <div class="col-span-4 h-1.5 rounded-full bg-[#1d2332] overflow-hidden">
+              <div class="col-span-3 h-1.5 rounded-full bg-[#1d2332] overflow-hidden">
                 <div class="h-full rounded-full" style="width:${Math.max(4, pctW).toFixed(0)}%; background:${pos ? 'var(--red)' : 'var(--green)'};"></div>
               </div>
-              <div class="col-span-2 text-right c-sub">$${s.price.toFixed(2)}</div>
-              <div class="col-span-2 text-right font-semibold ${pos ? 'c-red' : 'c-green'}">${fmtPct(s.chgPct)} ›</div>
+              <div class="col-span-2 text-right c-sub whitespace-nowrap">$${s.price.toFixed(2)}</div>
+              <div class="col-span-3 text-right font-semibold whitespace-nowrap ${pos ? 'c-red' : 'c-green'}">${fmtPct(s.chgPct)} ›</div>
             </div>
           `;
         }).join('');
@@ -1148,7 +1161,7 @@
               <div id="sector-leaders-box" class="space-y-2 tabular"><div class="py-4 text-center c-sub">正在实时拉取成分股报价...</div></div>`
             );
             try {
-              const r = await fetch(`/api/market/quotes?symbols=${encodeURIComponent(s.leaders.join(','))}`);
+              const r = await fetch(`/api/dashboard?action=quotes&symbols=${encodeURIComponent(s.leaders.join(','))}`);
               const j = await r.json();
               const box = document.getElementById('sector-leaders-box');
               if (box && j.quotes?.length) {
@@ -1371,7 +1384,7 @@
       async function loadMarketListIfNeeded() {
         if (ui.marketList.length) { renderMarketList(); return; }
         try {
-          const res = await fetch('/api/market/list');
+          const res = await fetch('/api/dashboard?action=list');
           if (res.ok) {
             const j = await res.json();
             ui.marketList = j.items || [];
@@ -1420,7 +1433,7 @@
         loader.classList.remove('hidden');
         document.querySelectorAll('#mk-iv-tabs button').forEach(b => b.setAttribute('data-active', b.dataset.iv === interval ? 'true' : 'false'));
         try {
-          const res = await fetch(`/api/market/kline?symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`);
+          const res = await fetch(`/api/dashboard?action=kline&symbol=${encodeURIComponent(symbol)}&interval=${encodeURIComponent(interval)}`);
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const k = await res.json();
           ui.kline = k;
@@ -1711,6 +1724,7 @@
 
       document.getElementById('btn-pc').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); setTimeout(drawKlineCanvas, 40); });
       document.getElementById('btn-h5').addEventListener('click', () => { ui.h5Mode = true; syncLayout(); setTimeout(drawKlineCanvas, 40); });
+      document.getElementById('btn-exit-h5').addEventListener('click', () => { ui.h5Mode = false; syncLayout(); setTimeout(drawKlineCanvas, 40); });
       document.getElementById('btn-refresh').addEventListener('click', () => {
         loadData(true);
         if (ui.tab === 'market') loadKline(ui.activeSymbol, ui.activeInterval);
